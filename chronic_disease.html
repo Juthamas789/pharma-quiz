@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz โรคเรื้อรัง</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#0f1f3d;--navy2:#1a3460;--gold:#f5c842;--bg:#f0f4f8;--card:#ffffff;--text:#1a2a3a;--sub:#5a7080;--green:#1D9E75;--red:#E24B4A;--amber:#F59E0B}
+body{font-family:'Sarabun','TH Sarabun New',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#1F3864 0%,#2E5E8A 60%,#1a6b8a 100%);color:#fff;padding:2rem 2rem 1.8rem;text-align:center;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(14,159,142,0.15) 0%,transparent 70%);pointer-events:none}
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.35);padding:6px 16px;border-radius:20px;font-size:.82rem;cursor:pointer;text-decoration:none;margin-bottom:12px;font-family:inherit;transition:all .15s}
+.back-btn:hover{background:rgba(255,255,255,0.25)}
+.header-icon{font-size:2.8rem;margin-bottom:.4rem;display:block;filter:drop-shadow(0 2px 8px rgba(245,200,66,0.4))}
+.header h1{font-size:1.6rem;font-weight:800;letter-spacing:.5px;margin-bottom:4px}
+.header h1 span{color:var(--gold)}
+.header p{font-size:.88rem;opacity:.8;font-weight:300}
+.header-badge{display:inline-block;background:rgba(245,200,66,0.18);border:1px solid rgba(245,200,66,0.4);color:var(--gold);font-size:.7rem;font-weight:600;padding:3px 12px;border-radius:20px;margin-top:8px;letter-spacing:.8px;text-transform:uppercase}
+
+/* MAIN */
+.main{max-width:860px;margin:0 auto;padding:1.8rem 1.2rem 3rem}
+
+/* DISEASE GROUP */
+.disease-group{margin-bottom:2.5rem}
+.group-header{display:flex;align-items:center;gap:10px;margin-bottom:1rem;padding:.8rem 1rem;background:#fff;border-radius:12px;border:1.5px solid #dde4ec}
+.group-icon{font-size:1.8rem}
+.group-title{font-size:1rem;font-weight:800;color:var(--navy)}
+.group-sub{font-size:.78rem;color:var(--sub);margin-top:1px}
+.group-count{margin-left:auto;font-size:.72rem;font-weight:600;background:#EEF4FF;color:#1F3864;padding:3px 10px;border-radius:20px}
+
+/* QUIZ CARDS */
+.quiz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
+.quiz-card{background:var(--card);border-radius:16px;border:1.5px solid #dde4ec;padding:1.4rem 1.3rem 2.4rem;text-decoration:none;color:var(--text);display:block;transition:all .2s ease;position:relative;overflow:hidden;cursor:pointer}
+.quiz-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:16px 16px 0 0}
+.quiz-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(15,31,61,0.12);border-color:transparent}
+.card-blue::before{background:linear-gradient(90deg,#1F3864,#2E86C1)}.card-blue:hover{box-shadow:0 10px 30px rgba(31,56,100,0.15)}
+.card-teal::before{background:linear-gradient(90deg,#0e9f8e,#0cc9b5)}.card-teal:hover{box-shadow:0 10px 30px rgba(14,159,142,0.15)}
+.card-purple::before{background:linear-gradient(90deg,#6C3483,#9B59B6)}.card-purple:hover{box-shadow:0 10px 30px rgba(108,52,131,0.15)}
+.card-orange::before{background:linear-gradient(90deg,#c0392b,#e74c3c)}.card-orange:hover{box-shadow:0 10px 30px rgba(192,57,43,0.15)}
+.card-green::before{background:linear-gradient(90deg,#1a6b3a,#27ae60)}.card-green:hover{box-shadow:0 10px 30px rgba(26,107,58,0.15)}
+.card-icon{font-size:2rem;margin-bottom:.8rem;display:block}
+.card-title{font-size:1.02rem;font-weight:700;margin-bottom:4px;line-height:1.3}
+.card-subtitle{font-size:.82rem;color:var(--sub);margin-bottom:10px;line-height:1.5}
+.card-meta{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:20px}
+.badge-blue{background:#EEF4FF;color:#1F3864}.badge-teal{background:#E6FAF8;color:#0e7a6e}
+.badge-purple{background:#F5EEF8;color:#6C3483}.badge-orange{background:#FFF3E0;color:#9C4F00}
+.badge-green{background:#ECFDF5;color:#065F46}.badge-red{background:#FEF2F2;color:#991B1B}
+.card-arrow{position:absolute;right:1.2rem;bottom:1.2rem;font-size:1.1rem;opacity:.25;transition:all .2s}
+.quiz-card:hover .card-arrow{opacity:.7;transform:translateX(3px)}
+.card-prog-wrap{position:absolute;bottom:0;left:0;right:0;height:4px;background:#eef0f5}
+.card-prog-fill{height:100%;transition:width .4s}
+.card-prog-label{position:absolute;right:1.2rem;bottom:.5rem;font-size:.68rem;font-weight:700;opacity:.7}
+
+/* ADD CARD */
+.quiz-card-add{background:#f8fafc;border:1.5px dashed #c8d5e8;border-radius:16px;padding:1.4rem 1.3rem;text-decoration:none;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:140px;cursor:default;transition:all .2s;text-align:center;gap:8px;opacity:.6}
+.quiz-card-add span{font-size:1.8rem}
+.quiz-card-add p{font-size:.78rem;font-weight:600;line-height:1.5}
+
+/* COMING SOON */
+.coming-soon{background:#f8fafc;border:1.5px dashed #c8d5e8;border-radius:12px;padding:1rem 1.2rem;text-align:center;color:#94a3b8;font-size:.82rem}
+.coming-soon span{font-size:1.4rem;display:block;margin-bottom:4px}
+
+footer{background:var(--navy);color:#6a8aaa;text-align:center;padding:1.2rem;font-size:.78rem}
+footer span{color:var(--gold)}
+@media(max-width:520px){.header h1{font-size:1.3rem}.quiz-grid{grid-template-columns:1fr}.main{padding:1.5rem 1rem 2.5rem}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a class="back-btn" href="index.html">← กลับหน้าหลัก</a>
+  <span class="header-icon">🩺</span>
+  <h1>Quiz <span>โรคเรื้อรัง</span></h1>
+  <p>เลือกโรคที่ต้องการทบทวนด้านล่างได้เลย</p>
+  <div class="header-badge">Chronic Disease Pharmacology</div>
+</div>
+
+<div class="main">
+
+  <!-- ── โรคเบาหวาน ── -->
+  <div class="disease-group">
+    <div class="group-header">
+      <div class="group-icon">🩸</div>
+      <div>
+        <div class="group-title">โรคเบาหวาน (Diabetes Mellitus)</div>
+        <div class="group-sub">Antidiabetic Pharmacology — Pathophysiology, MOA, Clinical Use</div>
+      </div>
+      <div class="group-count">1 Quiz</div>
+    </div>
+    <div class="quiz-grid">
+      <a class="quiz-card card-blue" href="DM_MCQ_Quiz_80Q.html" data-quizid="DM_MCQ" data-name="ยารักษาโรคเบาหวาน" data-total="80" data-icon="🩸">
+        <span class="card-icon">🩸</span>
+        <div class="card-title">ยารักษาโรคเบาหวาน</div>
+        <div class="card-subtitle">Antidiabetic Pharmacology — 4 Parts ครบวงจร</div>
+        <div class="card-meta">
+          <span class="badge badge-blue">80 ข้อ</span>
+          <span class="badge badge-blue">4 Parts</span>
+          <span class="badge badge-orange">MCQ</span>
+        </div>
+        <span class="card-arrow">→</span>
+        <div class="card-prog-wrap"><div class="card-prog-fill" id="prog-DM_MCQ" style="width:0%;background:linear-gradient(90deg,#1D9E75,#52c8a4)"></div></div>
+        <div class="card-prog-label" id="proglabel-DM_MCQ"></div>
+      </a>
+      <div class="quiz-card-add">
+        <span>🔜</span>
+        <p>Quiz โรคเบาหวาน<br>เพิ่มเติมในอนาคต</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── โรคความดันโลหิตสูง (placeholder) ── -->
+  <div class="disease-group">
+    <div class="group-header">
+      <div class="group-icon">❤️</div>
+      <div>
+        <div class="group-title">โรคความดันโลหิตสูง (Hypertension)</div>
+        <div class="group-sub">Antihypertensive Pharmacology</div>
+      </div>
+      <div class="group-count" style="background:#FFF3E0;color:#9C4F00">เร็วๆ นี้</div>
+    </div>
+    <div class="coming-soon">
+      <span>🔜</span>
+      Quiz หมวดนี้กำลังจะมาเร็วๆ นี้
+    </div>
+  </div>
+
+  <!-- ── โรคไขมันในเลือดสูง (placeholder) ── -->
+  <div class="disease-group">
+    <div class="group-header">
+      <div class="group-icon">🫀</div>
+      <div>
+        <div class="group-title">ไขมันในเลือดสูง (Dyslipidemia)</div>
+        <div class="group-sub">Antilipid Pharmacology</div>
+      </div>
+      <div class="group-count" style="background:#FFF3E0;color:#9C4F00">เร็วๆ นี้</div>
+    </div>
+    <div class="coming-soon">
+      <span>🔜</span>
+      Quiz หมวดนี้กำลังจะมาเร็วๆ นี้
+    </div>
+  </div>
+
+</div>
+
+<footer>Quiz โรคเรื้อรัง &nbsp;|&nbsp; <span>เพิ่ม Quiz ใหม่ได้โดยแก้ไฟล์นี้</span></footer>
+
+<script src="supabase_config.js"></script>
+<script>
+async function loadCardProgress() {
+  try {
+    const h = await loadHistoryFromCloud();
+    if (!h || !h.length) return;
+    document.querySelectorAll('[data-quizid]').forEach(card => {
+      const qid = card.dataset.quizid;
+      const entries = h.filter(x => (x.quiz_id||x.quizId) === qid);
+      if (!entries.length) return;
+      const latest = entries[0];
+      const pct = latest.total > 0 ? Math.round(latest.answered/latest.total*100) : 0;
+      const scorePct = latest.pct || 0;
+      const col = scorePct>=80?'#1D9E75':scorePct>=60?'#F59E0B':'#E24B4A';
+      const bar = document.getElementById('prog-'+qid);
+      const lbl = document.getElementById('proglabel-'+qid);
+      if (bar){bar.style.width=pct+'%';bar.style.background=col;}
+      if (lbl){lbl.textContent=pct>0?scorePct+'%':'';lbl.style.color=col;}
+    });
+  } catch(e) {}
+}
+loadCardProgress();
+</script>
+</body>
+</html>
