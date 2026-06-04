@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบ: เภสัชวิทยายาเบาหวาน 80 ข้อ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun','TH Sarabun New',Arial,sans-serif;background:#f4f6f9;color:#1a1a2e;font-size:15px;line-height:1.6}
+.header{background:linear-gradient(135deg,#1F3864,#2E5E8A);color:#fff;padding:1.5rem 2rem;text-align:center}
+.header h1{font-size:1.4rem;font-weight:700;margin-bottom:4px}
+.header p{font-size:0.9rem;opacity:.85}
+.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:#fff;border-bottom:1px solid #dde3ef}
+.stat{text-align:center;padding:10px 8px;border-right:1px solid #dde3ef}
+.stat:last-child{border-right:none}
+.stat-n{font-size:1.4rem;font-weight:700;color:#1F3864}
+.stat-n.ans{color:#2E86C1}.stat-n.cor{color:#1D9E75}.stat-n.wrg{color:#E24B4A}
+.stat-l{font-size:10px;color:#666;margin-top:1px}
+.progress-wrap{background:#fff;padding:8px 1.5rem;border-bottom:1px solid #dde3ef}
+.progress-bar{height:5px;background:#e8edf5;border-radius:5px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#1D9E75,#52c8a4);border-radius:5px;transition:width .4s}
+.controls{background:#fff;padding:10px 1.5rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #dde3ef}
+.btn{padding:6px 14px;border-radius:20px;border:1px solid #2E5E8A;cursor:pointer;font-size:13px;font-family:inherit;background:#fff;color:#2E5E8A;transition:all .15s}
+.btn:hover{background:#2E5E8A;color:#fff}
+.btn.danger{border-color:#c0392b;color:#c0392b}.btn.danger:hover{background:#c0392b;color:#fff}
+.btn.success{border-color:#1D9E75;color:#1D9E75}.btn.success:hover{background:#1D9E75;color:#fff}
+.filter-row{background:#fff;padding:8px 1.5rem;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:2px solid #dde3ef}
+.filter-row span{font-size:12px;color:#555;margin-right:4px}
+.pill{font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid #aab;cursor:pointer;background:#f8f8ff;color:#555;transition:all .15s}
+.pill:hover{border-color:#2E5E8A;color:#2E5E8A}
+.pill.act{background:#1F3864;color:#fff;border-color:#1F3864}
+.part-header{background:linear-gradient(135deg,#1A5276,#2E86C1);color:#fff;padding:14px 1.5rem;margin:0;font-size:1rem;font-weight:700;letter-spacing:.3px}
+.part-header span{font-size:.85rem;font-weight:400;opacity:.85;margin-left:8px}
+.quiz-wrap{padding:1rem 1.5rem}
+.q-card{background:#fff;border-radius:12px;border:1px solid #dde3ef;padding:1rem 1.2rem;margin-bottom:.9rem;transition:border-color .2s,box-shadow .2s}
+.q-card.correct{border-color:#1D9E75;background:#f0fbf6;box-shadow:0 2px 8px rgba(29,158,117,.1)}
+.q-card.wrong{border-color:#E24B4A;background:#fff5f5;box-shadow:0 2px 8px rgba(226,75,74,.1)}
+.q-head{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+.q-num{min-width:32px;height:32px;border-radius:50%;background:#1F3864;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.q-card.correct .q-num{background:#1D9E75}
+.q-card.wrong .q-num{background:#E24B4A}
+.q-text{font-size:14.5px;color:#1a1a2e;line-height:1.6;padding-top:4px}
+.q-tags{display:flex;gap:5px;margin-left:42px;margin-bottom:8px;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600}
+.tag-p1{background:#EEF2FF;color:#3730A3}
+.tag-p2{background:#FFF7ED;color:#92400E}
+.tag-p3{background:#F0FDF4;color:#065F46}
+.tag-p4{background:#FFF1F2;color:#9F1239}
+.opts{display:flex;flex-direction:column;gap:5px;margin-left:42px}
+.opt-btn{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;border-radius:8px;border:1px solid #dde3ef;cursor:pointer;font-size:13.5px;line-height:1.5;color:#1a1a2e;background:#fafbfd;text-align:left;width:100%;font-family:inherit;transition:all .12s}
+.opt-btn:hover:not(:disabled){background:#eef3fb;border-color:#2E86C1}
+.opt-btn.selected{border-color:#2E86C1;background:#dbeafe;color:#1e40af}
+.opt-btn.reveal-correct{border-color:#1D9E75;background:#d1fae5;color:#065F46;font-weight:600}
+.opt-btn.reveal-wrong{border-color:#E24B4A;background:#fee2e2;color:#991B1B}
+.opt-btn:disabled{cursor:default}
+.opt-key{font-weight:700;min-width:18px;flex-shrink:0}
+.explanation{margin:10px 0 0 42px;font-size:13px;line-height:1.7;color:#374151;padding:10px 14px;background:#f8fafc;border-radius:8px;border-left:4px solid #2E86C1;display:none}
+.explanation.show{display:block}
+.exp-title{font-weight:700;color:#1F3864;margin-bottom:4px;font-size:13px}
+.result-panel{margin:0 1.5rem 1rem;padding:1rem 1.2rem;background:#fff;border-radius:12px;border:2px solid #1D9E75;display:none;text-align:center}
+.result-panel.show{display:block}
+.result-score{font-size:2rem;font-weight:700;color:#1F3864}
+.result-msg{font-size:1rem;margin-top:4px;color:#374151}
+.score-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.score-part{background:#f8fafc;border-radius:8px;padding:8px;border:1px solid #e5e7eb}
+.score-part-n{font-size:1.1rem;font-weight:700;color:#1F3864}
+.score-part-l{font-size:11px;color:#6b7280;margin-top:1px}
+footer{background:#1F3864;color:#aac4e0;text-align:center;padding:1rem;font-size:12px;margin-top:1rem}
+@media(max-width:600px){.stats-bar{grid-template-columns:repeat(3,1fr)}.score-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4);padding:5px 14px;border-radius:20px;font-size:13px;cursor:pointer;text-decoration:none;margin-bottom:10px;font-family:inherit" href="index.html">← กลับหน้าหลัก</a>
+  <h1>แบบทดสอบ: เภสัชวิทยายารักษาโรคเบาหวาน</h1>
+  <p>80 ข้อ — 4 Parts | เลือกคำตอบเพื่อดูเฉลยและคำอธิบายทันที</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-n" id="s-total">80</div><div class="stat-l">ทั้งหมด</div></div>
+  <div class="stat"><div class="stat-n ans" id="s-ans">0</div><div class="stat-l">ตอบแล้ว</div></div>
+  <div class="stat"><div class="stat-n cor" id="s-cor">0</div><div class="stat-l">ถูก</div></div>
+  <div class="stat"><div class="stat-n wrg" id="s-wrg">0</div><div class="stat-l">ผิด</div></div>
+  <div class="stat"><div class="stat-n" id="s-pct" style="color:#8B5CF6">-</div><div class="stat-l">คะแนน %</div></div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+</div>
+
+<div class="controls">
+  <button class="btn success" onclick="revealAll()">เฉลยทั้งหมด</button>
+  <button class="btn" onclick="showWrongOnly()">ดูข้อที่ผิด</button>
+  <button class="btn" onclick="showAll()">แสดงทั้งหมด</button>
+  <button class="btn danger" onclick="resetAll()">รีเซ็ต</button>
+</div>
+
+<div class="filter-row">
+  <span>กรองหัวข้อ:</span>
+  <span class="pill act" onclick="filterPart('all',this)">ทั้งหมด</span>
+  <span class="pill" onclick="filterPart('P1',this)">Part 1: Pathophysiology</span>
+  <span class="pill" onclick="filterPart('P2',this)">Part 2: MOA/ADR/CI</span>
+  <span class="pill" onclick="filterPart('P3',this)">Part 3: Clinical Use</span>
+  <span class="pill" onclick="filterPart('P4',this)">Part 4: Complications</span>
+</div>
+
+<div id="result-panel" class="result-panel">
+  <div class="result-score" id="result-score"></div>
+  <div class="result-msg" id="result-msg"></div>
+  <div class="score-grid" id="score-grid"></div>
+</div>
+
+<div id="quiz-container"></div>
+
+<footer>เนื้อหาจาก: Suree Jianmongkol, PhD & Krittin Bunditanukul, PharmD | Faculty of Pharmaceutical Sciences, Chulalongkorn University</footer>
+
+<script>
+const PARTS = {
+  P1: { label: "Part 1: Pathophysiology & Pharmacological Targets", color: "#3730A3", sub: "15 ข้อ" },
+  P2: { label: "Part 2: Drugs — MOA, ADR, CI", color: "#92400E", sub: "20 ข้อ" },
+  P3: { label: "Part 3: Clinical Use & Drug Selection", color: "#065F46", sub: "30 ข้อ" },
+  P4: { label: "Part 4: DM Complications", color: "#9F1239", sub: "15 ข้อ" }
+};
+
+const QUESTIONS = [
+// ===== PART 1: PATHOPHYSIOLOGY (15) =====
+{id:1,part:"P1",topic:"Glucose Homeostasis",
+q:"อวัยวะใดต่อไปนี้เป็นแหล่งที่ insulin ออกฤทธิ์หลักในการกำจัด glucose ออกจากกระแสเลือด?",
+opts:["ตับและไต","กล้ามเนื้อและเนื้อเยื่อไขมัน","ตับอ่อนและสมอง","ลำไส้และปอด"],
+ans:1,
+exp:"Insulin กระตุ้น GLUT-4 transporter ที่กล้ามเนื้อโครงร่างและ adipose tissue ให้ uptake glucose เข้าเซลล์ ซึ่งเป็นกลไกหลักในการลดน้ำตาลในเลือด GLUT-4 ไม่พบในตับ (ตับใช้ GLUT-2) และไม่พบในสมอง"},
+
+{id:2,part:"P1",topic:"Beta Cell Mechanism",
+q:"หลังจาก ATP สูงขึ้นใน beta cell แล้ว ขั้นตอนถัดไปที่นำไปสู่การหลั่ง insulin คืออะไร?",
+opts:["GLUT-4 translocation ไปยังผิวเซลล์","K-ATP channel ปิด → membrane depolarization → Ca²⁺ เข้า","Glucagon secretion ลดลง","cAMP เพิ่มขึ้น → protein kinase A activation"],
+ans:1,
+exp:"ลำดับ: Glucose → GLUT-2 → ATP↑ → K-ATP channel ปิด → K⁺ ไม่ออก → membrane depolarization → voltage-gated Ca²⁺ channel เปิด → Ca²⁺ เข้า → exocytosis insulin granule นี่คือกลไกหลักของ glucose-stimulated insulin secretion"},
+
+{id:3,part:"P1",topic:"Two-Phase Insulin Release",
+q:"ผู้ป่วย T2DM มาด้วยน้ำตาลสูงมากหลังมื้ออาหาร แต่ fasting glucose ยังพอควบคุมได้ ความผิดปกติของ insulin secretion ที่อธิบายได้ดีที่สุดคืออะไร?",
+opts:["Phase 2 insulin release หายไปสมบูรณ์","Phase 1 rapid insulin release หายไป","ทั้ง Phase 1 และ 2 หายไปทั้งหมด","Basal insulin secretion ลดลงอย่างรุนแรง"],
+ans:1,
+exp:"ใน T2DM: Phase 1 (rapid phase ใน 0-10 นาทีแรก) หายไป ทำให้ควบคุม postprandial glucose ไม่ได้ Phase 2 ยังมีแต่ลดลง ต่างจาก T1DM ที่ทั้ง 2 phases หายไปเพราะ beta cell ถูกทำลายหมด"},
+
+{id:4,part:"P1",topic:"Insulin Effects on Metabolism",
+q:"ผลของ insulin ต่อ fat cell (adipocyte) คืออะไร?",
+opts:["กระตุ้น lipolysis และ FA release","กระตุ้น synthesis of TG และ FA; ยับยั้ง lipolysis","ยับยั้ง lipogenesis และ glycerol synthesis","กระตุ้น fatty acid oxidation"],
+ans:1,
+exp:"Insulin มีผล anabolic และ anti-lipolytic ต่อ adipocyte: กระตุ้น lipogenesis (synthesis of TG, FA synthesis, ↑ glycerol synthesis), ยับยั้ง lipolysis → ป้องกันการปล่อย FFA เข้ากระแสเลือด นี่คือเหตุผลที่ insulin ทำให้น้ำหนักเพิ่ม"},
+
+{id:5,part:"P1",topic:"T1DM Pathophysiology",
+q:"ผู้ป่วย T1DM ที่ไม่ได้รับ insulin ทำไมจึงเกิด ketoacidosis ได้?",
+opts:["มี glucagon สูงเกินไปทำให้ glycogen synthesis มากขึ้น","ขาด insulin → lipolysis ไม่ถูกยับยั้ง → FFA → liver → ketone bodies สะสม","Glucose uptake ใน brain สูงเกิน → ketone เกิน","Renal threshold ลดลงทำให้ glucose รั่วออกทางปัสสาวะ"],
+ans:1,
+exp:"Absolute insulin deficiency → ไม่มีแรงยับยั้ง lipolysis → FFA ปล่อยออกมามาก → ตับ metabolize FFA → ketone bodies (acetoacetate, β-hydroxybutyrate) → accumulation → metabolic acidosis ใน T2DM: มี insulin พอป้องกัน lipolysis จึงไม่ค่อยเกิด ketosis"},
+
+{id:6,part:"P1",topic:"T2DM Pathogenesis",
+q:"ปัจจัยใดในรายการต่อไปนี้ไม่ใช่ส่วนหนึ่งของ pathogenesis ของ T2DM?",
+opts:["Insulin resistance ของ peripheral tissue","Impaired insulin/glucagon secretion","Autoimmune destruction of beta cell","Adipocyte dysfunction หลั่ง inflammatory mediators"],
+ans:2,
+exp:"Autoimmune destruction of beta cell เป็น hallmark ของ T1DM ไม่ใช่ T2DM ส่วน T2DM เกิดจาก: 1) Insulin resistance, 2) Impaired β/α-cell function, 3) Glucose toxicity, 4) Adipocyte dysfunction (↑TNF-α, ↑IL-6), 5) ↑ Renal glucose reabsorption"},
+
+{id:7,part:"P1",topic:"Glucose Toxicity",
+q:"Glucose toxicity ในผู้ป่วย T2DM หมายถึงอะไร?",
+opts:["น้ำตาลในเลือดสูงทันทีทำให้ insulin หลั่งมากขึ้น","น้ำตาลสูงเรื้อรังทำลาย beta cell, ตับ, กล้ามเนื้อ, ไต → β-cell function ลดลงต่อเนื่อง","น้ำตาลสูงทำให้ insulin receptor ถูก internalize","กลูโคสสะสมใน urine ทำให้ติดเชื้อ"],
+ans:1,
+exp:"Glucose toxicity: hyperglycemia เรื้อรัง → oxidative stress → ทำลาย pancreatic beta cell, liver, muscle, kidney, nervous system → beta cell function ลดลง progressive → HbA1c เป็น monitor ที่ดีเพราะสะท้อน ~3 เดือน นี่คือ vicious cycle ที่ทำให้ T2DM แย่ลงเรื่อยๆ"},
+
+{id:8,part:"P1",topic:"Insulin Resistance",
+q:"Insulin Resistance Syndrome (Syndrome X) ประกอบด้วยองค์ประกอบใด?",
+opts:["Hypoglycemia + Obesity + Anemia","Obesity + Hypertension + Dyslipidemia + Glucose intolerance/T2DM","Neuropathy + Nephropathy + Retinopathy","Ketoacidosis + Weight loss + Polyuria"],
+ans:1,
+exp:"Syndrome X หรือ Metabolic Syndrome: 5 องค์ประกอบหลัก ได้แก่ Obesity (โดยเฉพาะ central obesity), Hypertension, Dyslipidemia (↑TG, ↓HDL), Insulin resistance/glucose intolerance, T2DM ล้วนสัมพันธ์กับ insulin resistance และเพิ่มความเสี่ยง CVD"},
+
+{id:9,part:"P1",topic:"HbA1c",
+q:"ทำไม HbA1c จึงเป็น gold standard ในการ monitor การรักษาโรคเบาหวาน?",
+opts:["วัดได้แม่นยำในผู้ที่อดอาหารมา 12 ชั่วโมง","สะท้อนระดับน้ำตาลเฉลี่ยย้อนหลัง ~3 เดือน ไม่ขึ้นกับการกินอาหาร","วัดระดับ insulin ได้โดยตรง","ไม่ได้รับผลกระทบจากยาใดๆ"],
+ans:1,
+exp:"HbA1c คือ hemoglobin ที่น้ำตาล glycate ไว้ RBC มีอายุ ~120 วัน จึงสะท้อนค่าเฉลี่ยน้ำตาล ~3 เดือน ไม่ขึ้นกับ fasting ข้อจำกัด: ไม่แม่นใน hemolytic anemia (อายุ RBC สั้น), iron deficiency (อายุ RBC ยาว → HbA1c สูงเทียม), hemoglobinopathies"},
+
+{id:10,part:"P1",topic:"Progressive T2DM",
+q:"ตามแนวคิด Progressive Nature of T2DM ผู้ป่วยที่รักษาด้วย Sulfonylurea จะประสบปัญหาอะไรในระยะยาว?",
+opts:["น้ำหนักลดลงอย่างต่อเนื่อง","Secondary failure: beta cell เสื่อม ~4-5%/ปี → ยาควบคุมน้ำตาลได้น้อยลง","Insulin resistance หายไปเอง","HbA1c ดีขึ้นเรื่อยๆ โดยไม่ต้องปรับยา"],
+ans:1,
+exp:"T2DM ดำเนินแย่ลงตามธรรมชาติ: beta cell function เสื่อมลง ~4-5%/ปี แม้จะรักษาด้วย SFU → secondary failure ยา → ต้องเพิ่มยาหรือเปลี่ยน UKPDS 1998 แสดงว่า intensive therapy ช่วยลด long-term complications ได้ จึงต้องรักษาอย่างต่อเนื่อง"},
+
+{id:11,part:"P1",topic:"Counter-Regulatory Hormones",
+q:"ฮอร์โมนใดที่มีผลตรงข้ามกับ insulin ในการควบคุมระดับน้ำตาล?",
+opts:["Leptin และ Adiponectin","Glucagon, Catecholamines, Glucocorticoids, Growth hormone","GLP-1 และ GIP","Somatostatin และ Amylin"],
+ans:1,
+exp:"Counter-regulatory hormones: Glucagon (glycogenolysis + gluconeogenesis), Catecholamines (glycogenolysis + gluconeogenesis + ยับยั้ง glucose uptake), Glucocorticoids (↑ gluconeogenesis + ↓ glucose uptake), Growth hormone (↓ glucose uptake) ทุกตัวนี้หลั่งเมื่อ hypoglycemia → เพิ่ม blood glucose"},
+
+{id:12,part:"P1",topic:"Pharmacological Targets",
+q:"ยา Metformin ออกฤทธิ์ที่อวัยวะใดเป็นหลัก?",
+opts:["Pancreas → กระตุ้น insulin secretion","Liver → ยับยั้ง hepatic gluconeogenesis","Kidney → ยับยั้ง glucose reabsorption","GI tract → ชะลอ carbohydrate absorption"],
+ans:1,
+exp:"Metformin ออกฤทธิ์หลักที่ตับ: กระตุ้น AMPK → ยับยั้ง hepatic gluconeogenesis → ลด fasting plasma glucose เป็นหลัก นอกจากนี้ยังมีผลที่ peripheral tissue และ GI แต่ตับเป็น target หลัก ดังนั้น Metformin จึงลด FPG มากกว่า PPG"},
+
+{id:13,part:"P1",topic:"Pharmacological Targets",
+q:"ยากลุ่มใดที่ออกฤทธิ์ที่ kidney โดยตรง?",
+opts:["Sulfonylureas","GLP-1 Receptor Agonists","SGLT2 Inhibitors","Thiazolidinediones"],
+ans:2,
+exp:"SGLT2 inhibitors ออกฤทธิ์ที่ kidney โดยตรง: ยับยั้ง SGLT2 transporter ที่ S1 segment ของ proximal convoluted tubule ซึ่งรับผิดชอบ ~90% ของ renal glucose reabsorption → เพิ่ม glucosuria → ลดน้ำตาลในเลือด เป็น target ใหม่ที่ไม่ขึ้นกับ insulin"},
+
+{id:14,part:"P1",topic:"Pharmacological Targets",
+q:"ยากลุ่มใดที่ออกฤทธิ์โดยลด carbohydrate absorption จาก GI tract?",
+opts:["DPP-4 Inhibitors","Alpha-Glucosidase Inhibitors","Biguanides","Meglitinides"],
+ans:1,
+exp:"Alpha-Glucosidase Inhibitors (Acarbose, Miglitol) ยับยั้ง α-glucosidase ที่ brush border ของ small intestine → ชะลอการย่อย complex carbohydrate → ชะลอ glucose absorption → ลด postprandial hyperglycemia ไม่มีผลต่อ fasting glucose โดยตรง"},
+
+{id:15,part:"P1",topic:"Postprandial vs Fasting",
+q:"ผู้ป่วยที่มี fasting glucose ปกติแต่ postprandial glucose สูงมาก กลไกใดอธิบายได้ดีที่สุด?",
+opts:["Loss of beta cell function ทั้งหมด","Phase 1 insulin release หายไป → ไม่สามารถ suppress hepatic glucose output ได้ + peripheral glucose uptake ลดลง","↑ Nocturnal hepatic glucose output","Renal glucose reabsorption เพิ่มขึ้นมาก"],
+ans:1,
+exp:"Postprandial hyperglycemia ใน early T2DM: Phase 1 insulin release หายไป (ซึ่งปกติจะ suppress hepatic glucose output และกระตุ้น peripheral glucose uptake ทันทีหลังมื้อ), ทำให้น้ำตาลพุ่งหลังกินข้าว ส่วน Fasting hyperglycemia เกิดจาก loss of β-cell function + ↑ nocturnal hepatic output"},
+
+// ===== PART 2: DRUGS MOA ADR CI (20) =====
+{id:16,part:"P2",topic:"Sulfonylureas MOA",
+q:"Sulfonylureas ออกฤทธิ์กระตุ้น insulin secretion โดยกลไกใด?",
+opts:["เพิ่ม cAMP ใน beta cell","จับ SUR1 subunit ของ K-ATP channel → block → depolarization → Ca²⁺ เข้า → exocytosis insulin","กระตุ้น PPAR-γ → เพิ่ม GLUT-4","เลียนแบบ GLP-1 จับ GLP-1 receptor"],
+ans:1,
+exp:"SFU จับ SUR1 (Sulfonylurea Receptor 1) subunit ของ K-ATP channel บน beta cell → block การไหลออกของ K⁺ → membrane depolarization → voltage-gated Ca²⁺ channel เปิด → Ca²⁺ เข้าเซลล์ → exocytosis ของ insulin granule กลไกนี้ glucose-independent จึงเสี่ยง hypoglycemia สูง"},
+
+{id:17,part:"P2",topic:"SFU ADR",
+q:"ADR ที่พบบ่อยและอันตรายที่สุดของ Sulfonylureas คืออะไร และทำไม?",
+opts:["Lactic acidosis เพราะยาสะสมในไต","Hypoglycemia เพราะยากระตุ้น insulin secretion แบบ glucose-independent ตลอดเวลา","Bladder cancer เพราะยาสะสมใน urothelium","Pancreatitis เพราะยากระตุ้น amylase"],
+ans:1,
+exp:"SFU กระตุ้น insulin release แบบ glucose-independent → insulin หลั่งแม้น้ำตาลไม่สูง → hypoglycemia ได้ตลอดเวลา โดยเฉพาะถ้า: ไม่กินข้าว, ออกกำลังกายมาก, dose เกิน อันตรายมากในผู้สูงอายุ (ไม่รู้สึก hypo) และยา duration ยาว เช่น Chlorpropamide (24-72 ชม.), Glyburide (16-24 ชม.)"},
+
+{id:18,part:"P2",topic:"SFU specific",
+q:"ยา Sulfonylurea ชนิดใดที่มีผล ADH-like effect ทำให้เกิด hyponatremia?",
+opts:["Glipizide","Glyburide","Chlorpropamide","Tolbutamide"],
+ans:2,
+exp:"Chlorpropamide (1st generation SFU) มีผล ADH-like effect → เพิ่มการดูดซึมน้ำที่ renal tubule → dilutional hyponatremia นอกจากนี้ยังมี alcohol flushing reaction duration ยาวมาก (24-72 ชม.) ขับออกทางไตเป็นหลัก → ห้ามใช้ใน elderly และ renal failure"},
+
+{id:19,part:"P2",topic:"Meglitinides MOA",
+q:"ข้อใดอธิบายความแตกต่างระหว่าง Meglitinides และ Sulfonylureas ได้ถูกต้องที่สุด?",
+opts:["Meglitinides จับ PPAR-γ ส่วน SFU จับ K-ATP channel","Meglitinides จับ SUR1 ตำแหน่งต่างจาก SFU, onset เร็วกว่า, duration สั้นกว่า → ควบคุม postprandial glucose","Meglitinides ออกฤทธิ์แบบ glucose-independent เหมือน SFU","Meglitinides ไม่ก่อ hypoglycemia เลย"],
+ans:1,
+exp:"Meglitinides (Repaglinide, Nateglinide) จับ SUR1 ที่ different binding site จาก SFU → ปิด K-ATP channel → กลไกเดียวกัน แต่ onset เร็ว (peak ~1 ชม.) และ duration สั้นกว่า → ดีสำหรับ postprandial control ยังมีความเสี่ยง hypoglycemia แต่น้อยกว่า SFU เพราะออกฤทธิ์ glucose-dependent มากกว่าเล็กน้อย"},
+
+{id:20,part:"P2",topic:"Metformin MOA",
+q:"กลไกหลักของ Metformin ในการลดน้ำตาลคืออะไร?",
+opts:["กระตุ้น beta cell หลั่ง insulin มากขึ้น","กระตุ้น AMPK ในตับ → ยับยั้ง mitochondrial complex I → ลด hepatic gluconeogenesis","จับ PPAR-γ → เพิ่ม insulin sensitivity","ยับยั้ง DPP-4 → เพิ่ม GLP-1"],
+ans:1,
+exp:"Metformin: กระตุ้น AMPK (AMP-activated protein kinase) ในตับ → ยับยั้ง mitochondrial complex I → ↑ AMP:ATP ratio → activate AMPK → ↓ hepatic glucose production (gluconeogenesis) → ลด FPG เป็นหลัก นี่คือเหตุผลที่เป็น antihyperglycemic ไม่ใช่ hypoglycemic agent (ไม่กระตุ้น insulin)"},
+
+{id:21,part:"P2",topic:"Metformin ADR",
+q:"Lactic acidosis จาก Metformin (MALA) เกิดจากกลไกใด?",
+opts:["Metformin กระตุ้น lactic acid production จาก muscle","Metformin ยับยั้ง pyruvate carboxylase → lactate สะสม; เกิดในผู้ที่มี tissue hypoxia หรือ renal failure","Metformin ทำให้ liver ผลิต lactate เพิ่มขึ้น","Metformin ยับยั้ง lactate dehydrogenase"],
+ans:1,
+exp:"MALA: Metformin ยับยั้ง mitochondrial complex I → ↑ anaerobic glycolysis → lactate production เพิ่ม + ยับยั้ง pyruvate carboxylase → lactate ไม่ถูก convert เป็น glucose → สะสม ความเสี่ยงสูงถ้า: GFR < 30 (ยาสะสม), tissue hypoxia (cardiac failure, COPD), hepatic failure (ไม่ clear lactate) พบน้อยมาก < 1/100,000"},
+
+{id:22,part:"P2",topic:"TZD MOA",
+q:"TZD (Pioglitazone) ออกฤทธิ์ผ่านกลไกใด?",
+opts:["Block K-ATP channel → ↑ insulin secretion","จับ PPAR-γ → กระตุ้น transcription → ↑ GLUT-4 → ↑ glucose uptake → ↓ insulin resistance","ยับยั้ง DPP-4 → ↑ endogenous GLP-1","กระตุ้น AMPK → ↓ gluconeogenesis"],
+ans:1,
+exp:"TZD จับ PPAR-γ (nuclear orphan receptor) ใน adipose/muscle/liver → PPAR:RXR complex จับ PPRE บน DNA → transcription ของ insulin-responsive genes → ↑ GLUT-4 → ↑ glucose uptake → ↓ insulin resistance ผล: Euglycemic (ไม่กระตุ้น insulin), durable กว่า SFU แต่ใช้เวลา 3-6 สัปดาห์จึงเห็นผล"},
+
+{id:23,part:"P2",topic:"TZD ADR CI",
+q:"เหตุใดจึงต้องหยุด TZD ในผู้ป่วยที่เริ่มมีอาการขาบวมและหอบเหนื่อย?",
+opts:["TZD ทำให้ไตวาย → ขับน้ำไม่ได้","TZD → fluid retention (เพิ่ม renal Na+ และน้ำดูดซึมกลับ) → บวม → อาจกระตุ้น CHF โดยเฉพาะในผู้ที่ใช้ร่วมกับ insulin","TZD ทำให้หลอดเลือดหัวใจตีบ","TZD ก่อ pulmonary hypertension โดยตรง"],
+ans:1,
+exp:"TZD → PPAR-γ activation → ↑ renal sodium reabsorption → water retention → edema ที่ขา ถ้ามี underlying cardiac dysfunction → CHF decompensation อาการ: บวม, หอบ, น้ำหนักขึ้นเร็ว C/I ใน CHF NYHA class III-IV นี่คือ ADR สำคัญโดยเฉพาะในผู้ใช้ร่วมกับ insulin"},
+
+{id:24,part:"P2",topic:"Acarbose MOA",
+q:"เมื่อผู้ป่วยที่กิน Acarbose เกิด hypoglycemia จากยาอื่นร่วม ควรให้อะไรเพื่อแก้ hypoglycemia?",
+opts:["Orange juice หรือน้ำหวานทั่วไป","Sucrose (น้ำตาลทราย)","Glucose (Dextrose) โดยตรง","ให้กินข้าวทันที"],
+ans:2,
+exp:"Acarbose บล็อก α-glucosidase ที่ย่อย sucrose → disaccharide (sucrose) ไม่ถูกย่อย → ไม่ดูดซึม ต้องใช้ glucose (monosaccharide, dextrose) โดยตรงซึ่งไม่ต้องผ่านการย่อย ถ้า severe → IV glucose หรือ glucagon ห้ามใช้ sucrose หรืออาหารที่ต้องย่อยก่อนในสถานการณ์ฉุกเฉิน"},
+
+{id:25,part:"P2",topic:"GLP-1 RA MOA",
+q:"GLP-1 Receptor Agonists กระตุ้น insulin secretion ในสถานการณ์ใดเท่านั้น?",
+opts:["ตลอดเวลาไม่ว่าน้ำตาลจะเป็นเท่าไร","เฉพาะเมื่อ blood glucose สูงกว่า ~90 mg/dL (glucose-dependent)","เฉพาะในช่วงอดอาหาร","เฉพาะเมื่อ glucagon สูง"],
+ans:1,
+exp:"GLP-1 RA กระตุ้น insulin secretion แบบ glucose-dependent: ออกฤทธิ์เฉพาะเมื่อ BG > ~90 mg/dL เมื่อน้ำตาลต่ำลงสู่ปกติ ยาจะหยุดกระตุ้น → hypoglycemia ต่ำมากเมื่อใช้เดี่ยว (แต่เพิ่มขึ้นถ้าใช้ร่วม SFU) ต่างจาก SFU ที่กระตุ้นแบบ glucose-independent ตลอดเวลา"},
+
+{id:26,part:"P2",topic:"GLP-1 RA - Exenatide",
+q:"เหตุใด Exenatide จึงไม่ถูกทำลายโดย DPP-4 เหมือน native GLP-1?",
+opts:["Exenatide มีขนาดโมเลกุลใหญ่เกินไป","Exenatide มี Glycine แทน Alanine ที่ position 2 → DPP-4 ตัดไม่ได้","Exenatide จับ albumin อยู่ตลอดเวลา","Exenatide เป็น peptide สังเคราะห์จึงทนต่อ enzyme"],
+ans:1,
+exp:"Native GLP-1 มี Alanine ที่ position 2 ซึ่งเป็น DPP-4 cleavage site → t½ < 2 นาที Exenatide (จาก Gila monster) มี Glycine แทน → DPP-4 ไม่สามารถ cleave ได้ → t½ 4-5 ชม. ยังต้องฉีด BID (fixed dose) Liraglutide ยืดอายุด้วยการ conjugate กับ fatty acid → จับ albumin → t½ 11-15 ชม. (SC OD)"},
+
+{id:27,part:"P2",topic:"DPP-4i MOA",
+q:"ทำไม DPP-4 inhibitors จึงต้องมี selectivity สูงต่อ DPP-4 เท่านั้น?",
+opts:["DPP-4 อยู่เฉพาะที่ kidney","การยับยั้ง DPP-8 และ DPP-9 → toxic effects (alopecia, thrombocytopenia, anemia, enlarged spleen)","DPP-4 ทำลาย insulin โดยตรง","DPP-4 ควบคุม blood pressure"],
+ans:1,
+exp:"DPP-4 มีหลาย isoforms ใน family: DPP-6, DPP-7, DPP-8, DPP-9, DPP-XX DPP-8 และ DPP-9 มีบทบาทในระบบภูมิคุ้มกันและ T-cell activation การยับยั้งทำให้เกิด serious toxic effects ในสัตว์ทดลอง Sitagliptin มี IC50 = 18 nM สำหรับ DPP-4 แต่ > 100,000 nM สำหรับ DPP-8/9 (เพิ่ม selectivity > 5,000 เท่า)"},
+
+{id:28,part:"P2",topic:"SGLT2i MOA",
+q:"กลไกใดที่ทำให้ SGLT2 inhibitors ลด CVD mortality และ HF hospitalization?",
+opts:["กระตุ้น insulin secretion → ลดน้ำตาล → ลด vascular inflammation","Osmotic diuresis + natriuresis → ↓ BP + ↓ plasma volume + ↓ preload; ↑ ketone body metabolism ใน heart + ↑ EPO → ↑ RBC","ยับยั้ง ACE → vasodilation","กระตุ้น GLP-1 → cardioprotection"],
+ans:1,
+exp:"SGLT2i CV/Renal benefits ผ่านหลายกลไก: 1) Osmotic diuresis → ↓ BP, ↓ plasma volume, ↓ preload/afterload, 2) Tubuloglomerular feedback → ↓ hyperfiltration → ↓ albuminuria, 3) ↑ Ketone body เป็น efficient cardiac substrate, 4) ↓ Inflammation/oxidative stress, 5) ↑ EPO → ↑ erythropoiesis → ↑ O₂ delivery to heart"},
+
+{id:29,part:"P2",topic:"SGLT2i ADR",
+q:"ผลข้างเคียงใดของ SGLT2 inhibitors ที่เกิดจากกลไกโดยตรงของยา?",
+opts:["Hepatotoxicity","Genital mycotic infection และ UTI เพราะ glucosuria เป็นแหล่งอาหารชั้นดีสำหรับเชื้อ","Lactic acidosis","Hyponatremia"],
+ans:1,
+exp:"SGLT2i → glucosuria มาก → glucose ใน urine และ genital area → เชื้อราและแบคทีเรียเจริญได้ดี → genital mycotic infection (เชื้อรา Candida) และ UTI พบบ่อยมากโดยเฉพาะในผู้หญิง ADR อื่น: DKA (euglycemic), polyuria, orthostatic hypotension, ↑ fracture risk (Canagliflozin), ↑ amputation risk (Canagliflozin)"},
+
+{id:30,part:"P2",topic:"Insulin Types",
+q:"ข้อใดอธิบายเหตุผลที่ Insulin Glargine มีลักษณะ peakless และออกฤทธิ์นาน ≥ 24 ชม.?",
+opts:["มี protamine เพิ่มขึ้น ทำให้ละลายช้า","เพิ่ม 2 Arg ที่ B-chain + Gly แทน Asn A21 → ละลายที่ pH 4 แต่ตกตะกอนที่ SC pH 7.4 → ละลายออกช้าๆ","จับ albumin reversibly → ปล่อยช้า","มี zinc content สูงมาก → hexamer แน่น"],
+ans:1,
+exp:"Glargine: การปรับ amino acid ทำให้ IEP (isoelectric point) เปลี่ยน → ละลายได้ใน pH 4 (formulation) แต่เมื่อฉีด SC (pH 7.4) → ตกตะกอนเป็น microcrystals → ละลายออกช้าๆ → peakless, ≥ 24 ชม. ต่างจาก Detemir ที่ใช้ fatty acid จับ albumin"},
+
+{id:31,part:"P2",topic:"Insulin Analogs",
+q:"Rapid-acting insulin analogs (Lispro, Aspart) ออกฤทธิ์เร็วกว่า Regular insulin เพราะอะไร?",
+opts:["มี zinc content น้อยกว่า","มีการสลับ amino acid ทำให้ไม่ aggregate เป็น hexamer → อยู่เป็น monomer → ดูดซึมจาก SC เร็ว","มี buffer พิเศษที่ทำให้ดูดซึมเร็ว","ฉีดเข้า capillary โดยตรง"],
+ans:1,
+exp:"Regular insulin ปกติรวมตัวเป็น hexamers ที่ SC → ต้องแตกตัวเป็น monomer ก่อนดูดซึม → onset 30-60 นาที Lispro (สลับ Pro28-Lys29) และ Aspart (Asp แทน Pro B28) → ไม่ชอบรวมตัว → อยู่เป็น monomer/dimer → ดูดซึมเร็ว → onset 5-15 นาที → เหมาะฉีดก่อนหรือพร้อมมื้อ"},
+
+{id:32,part:"P2",topic:"Amylin",
+q:"Pramlintide ควรใช้ร่วมกับยาใด และทำไม?",
+opts:["ใช้ร่วมกับ Metformin เพราะเสริมฤทธิ์ลด gluconeogenesis","ใช้ร่วมกับ Insulin เพื่อควบคุม postprandial glucose โดยยับยั้ง glucagon + ชะลอ gastric emptying + ลด appetite","ใช้ร่วมกับ SFU เพราะ mechanism ส่งเสริมกัน","ใช้เดี่ยวเท่านั้น ห้ามใช้ร่วมยาอื่น"],
+ans:1,
+exp:"Pramlintide = synthetic amylin ที่ปกติหลั่งพร้อม insulin จาก beta cell ใน DM → amylin ลดลงพร้อมกับ insulin Pramlintide: ยับยั้ง glucagon release + ชะลอ gastric emptying + ลด food intake → ควบคุม postprandial glucose ต้องใช้ร่วมกับ insulin เท่านั้น (ห้ามใช้แทน) ต้องลด insulin dose เพราะเสี่ยง hypoglycemia"},
+
+{id:33,part:"P2",topic:"TZD specific",
+q:"เหตุใด Rosiglitazone จึงถูก restrict การใช้งาน?",
+opts:["ทำให้ตับอักเสบรุนแรง (เหมือน Troglitazone)","เพิ่มความเสี่ยง Myocardial Infarction จากการศึกษา RECORD trial","ทำให้น้ำหนักเพิ่มมากเกิน","ก่อ bladder cancer"],
+ans:1,
+exp:"Meta-analysis (Nissen & Wolski 2007) พบ Rosiglitazone เพิ่มความเสี่ยง MI FDA จำกัดการใช้ Rosiglitazone ในปี 2010 (ต่อมา relax ในปี 2013) ส่วน Troglitazone ถูกถอนตลาดเพราะ idiosyncratic hepatotoxicity Bladder cancer: เกี่ยวกับ Pioglitazone"},
+
+{id:34,part:"P2",topic:"Metformin specific",
+q:"Metformin ลด Vitamin B12 ได้อย่างไร?",
+opts:["Metformin ยับยั้ง intrinsic factor secretion ใน stomach","Metformin ลดการดูดซึม B12 ที่ ileum โดยอาจรบกวน calcium-dependent membrane cubilin receptor","Metformin เพิ่ม B12 excretion ทาง urine","Metformin เพิ่ม bacterial metabolism ของ B12 ใน colon"],
+ans:1,
+exp:"Metformin ลดการดูดซึม Vitamin B12 ที่ terminal ileum ซึ่งต้องการ calcium-dependent endocytosis ผ่าน cubilin receptor Metformin อาจรบกวน calcium-dependent membrane activity ผลระยะยาว: B12 deficiency → peripheral neuropathy (ต้องแยกจาก diabetic neuropathy) ควร supplement B12 หรือตรวจระดับเป็นระยะ"},
+
+{id:35,part:"P2",topic:"SFU CI",
+q:"เหตุใด SFU จึงเพิ่ม CVD mortality ในบางการศึกษา?",
+opts:["SFU เพิ่ม LDL cholesterol","SFU บล็อก K-ATP channel ใน cardiac muscle ด้วย → ยับยั้ง ischemic preconditioning → เสี่ยงต่อ MI damage มากขึ้น","SFU ทำให้ blood pressure สูงขึ้น","SFU กระตุ้น platelet aggregation"],
+ans:1,
+exp:"K-ATP channels ยังพบในหัวใจ (cardiac sarcolemmal K-ATP channels) ซึ่งมีบทบาทสำคัญใน ischemic preconditioning (การปรับตัวของหัวใจเพื่อทนต่อ ischemia) SFU บล็อก channel นี้ด้วย → ลด ischemic preconditioning → อาจเพิ่ม myocardial damage ใน ischemic event นี่คือ concern ของ CV safety ของ SFU"},
+
+// ===== PART 3: CLINICAL USE (30) =====
+{id:36,part:"P3",topic:"Drug Selection",
+q:"ผู้ป่วยหญิง อายุ 55 ปี T2DM เพิ่งวินิจฉัย HbA1c 7.5% BMI 32 kg/m² ไม่มีโรคร่วม ควรเริ่มยาอะไรก่อน?",
+opts:["Insulin เพราะ HbA1c สูง","Sulfonylurea เพราะถูกและได้ผลเร็ว","Metformin เพราะเป็น 1st-line T2DM โดยเฉพาะในผู้ที่น้ำหนักเกิน","SGLT2i เพราะลดน้ำหนักได้ด้วย"],
+ans:2,
+exp:"Metformin เป็น 1st-line drug สำหรับ T2DM ทุก guideline (ADA, ESC) ข้อดี: ลด FPG ได้ดี, ไม่เพิ่มน้ำหนัก (เหมาะในผู้อ้วน), ไม่ก่อ hypoglycemia เมื่อใช้เดี่ยว, ราคาถูก, มี lipid benefit เริ่ม 500 mg OD/BID พร้อมอาหาร titrate ขึ้นทีละน้อย HbA1c 7.5% ยังไม่สูงพอที่จะเริ่ม insulin ทันที"},
+
+{id:37,part:"P3",topic:"Drug Selection - CVD",
+q:"ผู้ป่วยชาย 63 ปี T2DM มี 3 ปี กิน Metformin 1000 mg BID HbA1c 7.8% มีประวัติ MI มา 2 ปีก่อน ควรเพิ่มยาอะไร?",
+opts:["Sulfonylurea เพราะ HbA1c ยังสูง","GLP-1 RA (Liraglutide หรือ Semaglutide) หรือ SGLT2i ที่มี proven CV benefit","Acarbose เพราะไม่เพิ่มน้ำหนัก","DPP-4i เพราะ neutral weight"],
+ans:1,
+exp:"ผู้ป่วยมี established ASCVD (MI) → ADA 2023: ต่อ Metformin ด้วย GLP-1 RA (Liraglutide: LEADER trial, Semaglutide: SUSTAIN-6) หรือ SGLT2i (Empagliflozin: EMPA-REG, Dapagliflozin: DECLARE) ที่มี proven CV mortality benefit SFU เพิ่ม CV risk ไม่เหมาะ DPP-4i บางตัว (Saxagliptin) อาจ ↑ HF"},
+
+{id:38,part:"P3",topic:"Drug Selection - CKD",
+q:"ผู้ป่วยหญิง 70 ปี T2DM CKD stage 3b (eGFR 35 mL/min) HbA1c 8% กิน Metformin อยู่ ควรทำอย่างไร?",
+opts:["หยุด Metformin ทันที เปลี่ยนเป็น Insulin","ลด Metformin ขนาดลง + เพิ่ม SGLT2i เพื่อ renoprotection","เพิ่ม Sulfonylurea","เพิ่ม TZD เพราะไม่ต้องปรับขนาดใน renal impairment"],
+ans:1,
+exp:"eGFR 35: Metformin ยังใช้ได้ (C/I เมื่อ < 30) แต่อาจต้องลดขนาด + review ทุก 3-6 เดือน เพิ่ม SGLT2i: Dapagliflozin และ Empagliflozin ใช้ได้ที่ eGFR ≥ 25 (trial) และ ADA แนะนำ eGFR ≥ 20 เพื่อ renoprotection ลด albuminuria + ชะลอ CKD TZD ไม่ต้องปรับขนาดใน renal impairment จริง แต่ไม่มี renoprotection benefit"},
+
+{id:39,part:"P3",topic:"Insulin Initiation T2DM",
+q:"ผู้ป่วยชาย T2DM 10 ปี กิน Metformin 1000 mg BID + Glipizide 5 mg BID HbA1c 9.5% FBS 230 mg/dL มีอาการอ่อนเพลีย น้ำหนักลด 5 kg ใน 2 เดือน ควรทำอย่างไร?",
+opts:["เพิ่มขนาด Glipizide เป็น max dose","เพิ่ม DPP-4i เป็นยาที่สาม","เริ่ม Insulin เพราะ HbA1c สูง + น้ำหนักลด + oral agent failure","เพิ่ม Acarbose เพื่อลด PPG"],
+ans:2,
+exp:"ผู้ป่วยมี indication สำหรับ insulin: 1) HbA1c 9.5% สูงมาก (glucose toxicity), 2) น้ำหนักลด 5 kg ใน 2 เดือน (catabolic state), 3) Oral agent failure (SFU + Metformin แล้วยังสูง) เริ่ม basal insulin (NPH หรือ Glargine) ก่อน เพื่อลด glucose toxicity จากนั้นค่อย reassess oral agents"},
+
+{id:40,part:"P3",topic:"Metformin dosing",
+q:"ผู้ป่วยเพิ่งเริ่ม Metformin 500 mg BID มา 1 สัปดาห์ มาบอกว่ามีอาการท้องเสีย คลื่นไส้ เบื่ออาหาร ควรแนะนำอย่างไร?",
+opts:["หยุดยาทันที เปลี่ยนเป็น SFU แทน","ลดขนาดกลับเป็น 500 mg OD พร้อมอาหาร แล้วค่อย titrate ขึ้นช้าๆ หลังอาการดีขึ้น","เพิ่มขนาดเป็น 1000 mg BID เพื่อ tolerance","ให้กินยาตอนท้องว่างเพื่อดูดซึมดีขึ้น"],
+ans:1,
+exp:"GI side effects ของ Metformin: พบบ่อยช่วงแรก ส่วนใหญ่ทนได้ถ้า titrate ช้า แนะนำ: 1) รับประทานพร้อมอาหารเสมอ, 2) ลดขนาดกลับขั้นก่อนหน้า, 3) ค่อยๆ เพิ่มใหม่หลัง 1-2 สัปดาห์ ห้ามหยุดทันทีโดยไม่จำเป็น Extended-release (XR) formulation ก็ช่วยลด GI side effects ได้"},
+
+{id:41,part:"P3",topic:"Contrast media",
+q:"ผู้ป่วย T2DM กิน Metformin 850 mg BID ต้องทำ CT abdomen with contrast พรุ่งนี้เช้า ควรจัดการยาอย่างไร?",
+opts:["กินยาปกติ CT scan ไม่มีผลต่อ Metformin","หยุด Metformin เมื่อคืน และรอ 48 ชั่วโมงหลัง procedure จึงเริ่มยาใหม่ถ้า renal function ปกติ","ลดขนาด Metformin เป็นครึ่งหนึ่งในวัน procedure","เปลี่ยนเป็น insulin ชั่วคราว 24 ชั่วโมง"],
+ans:1,
+exp:"Iodinated contrast media → acute kidney injury risk → Metformin ไม่ถูกขับออก → สะสม → lactic acidosis แนวทาง: หยุด Metformin ก่อน procedure (อย่างน้อยวัน procedure) และรอ 48 ชั่วโมงหลัง ตรวจ renal function ว่าปกติก่อนเริ่มยาใหม่ ถ้า eGFR ≥ 30 และ stable → เริ่มได้"},
+
+{id:42,part:"P3",topic:"Oral Semaglutide",
+q:"ผู้ป่วยได้รับ Oral Semaglutide มีคำถามว่าควรกินยาอย่างไรให้ได้ผลดีที่สุด คำแนะนำที่ถูกต้องคืออะไร?",
+opts:["กินพร้อมอาหารเช้าและดื่มน้ำให้มากๆ","กินตอนท้องว่างก่อนอาหารเช้า พร้อมน้ำ ≤ 120 mL (ครึ่งแก้ว) แล้วรอ ≥ 30 นาทีก่อนกินอาหาร/ยาอื่น","กินก่อนนอนพร้อมนม","กินได้ทุกเวลาโดยไม่ต้องคำนึงถึงมื้ออาหาร"],
+ans:1,
+exp:"Oral semaglutide ต้องการ SNAC (sodium N-(8-(2-hydroxybenzoyl)amino)caprylate) เป็น absorption enhancer ผ่าน gastric epithelium สิ่งที่ลด absorption: อาหาร (ก่อน dosing), น้ำ > 120 mL, เวลารอ < 30 นาที สิ่งสำคัญ: ท้องว่างเสมอ + น้ำน้อย + รอ 30 นาที ให้ compliance กับ regimen นี้สม่ำเสมอ"},
+
+{id:43,part:"P3",topic:"SFU dosing",
+q:"ผู้ป่วยได้รับ Glipizide คำแนะนำในการรับประทานที่ถูกต้องคืออะไร?",
+opts:["รับประทานพร้อมอาหารทันที","รับประทานหลังอาหาร 30 นาที","รับประทานก่อนอาหาร 30 นาที","รับประทานก่อนนอน"],
+ans:2,
+exp:"SFU โดยเฉพาะ Glipizide แนะนำให้รับประทาน 30 นาทีก่อนอาหาร เพื่อให้ยาออกฤทธิ์สูงสุดพอดีกับ postprandial glucose หมายเหตุ: อาหารชะลอ absorption แต่ไม่ลดปริมาณการดูดซึม ถ้ากินพร้อมอาหาร onset จะช้าลง → insulin peak ไม่ match กับ glucose spike"},
+
+{id:44,part:"P3",topic:"Meglitinide Clinical Use",
+q:"ผู้ป่วยสูงอายุ T2DM มีพฤติกรรมรับประทานอาหารไม่สม่ำเสมอ บางมื้อข้ามไปไม่กิน แพ้ยา sulfa ยาใดเหมาะสมที่สุด?",
+opts:["Chlorpropamide เพราะออกฤทธิ์นาน","Glyburide เพราะ potency สูง","Repaglinide เพราะ onset เร็ว-สั้น ข้ามมื้อได้ ไม่มี cross-reactivity กับ sulfa","Acarbose เพราะไม่ก่อ hypoglycemia"],
+ans:2,
+exp:"Repaglinide เหมาะมากสำหรับผู้ป่วยรายนี้: 1) Non-sulfonylurea → ไม่มี cross-reactivity กับ sulfa, 2) One meal-One dose → ข้ามมื้อได้โดยไม่ต้องกินยา ลด between-meal hypoglycemia, 3) Short duration → ลด hypoglycemia risk ในผู้สูงอายุ ต่างจาก SFU ที่ออกฤทธิ์นานแม้ไม่กิน"},
+
+{id:45,part:"P3",topic:"Insulin Regimen T1DM",
+q:"ผู้ป่วย T1DM อายุ 25 ปี ต้องการ regimen ที่เลียนแบบ physiological insulin pattern ดีที่สุด ควรใช้แบบไหน?",
+opts:["NPH 2 เข็ม/วัน เท่านั้น","Premixed insulin 70/30 ฉีด BID","Basal-Bolus: Glargine 1×/วัน (กลางคืน) + Rapid-acting analog ก่อนทุกมื้อ","Regular insulin ก่อนมื้อ + NPH ก่อนนอน"],
+ans:2,
+exp:"Basal-Bolus เป็น intensive regimen ที่เลียนแบบ physiological insulin: Basal (Glargine/Detemir/Degludec) = mimics fasting insulin secretion ตลอด 24 ชม. (suppresses hepatic glucose output) Bolus (Lispro/Aspart ก่อนมื้อ) = mimics postprandial insulin surge ปรับขนาด bolus ตาม carbohydrate intake (carbo counting) → best control"},
+
+{id:46,part:"P3",topic:"Hypoglycemia Management",
+q:"ผู้ป่วยใช้ insulin + Acarbose มา 2 เดือน เกิด hypoglycemia BG 52 mg/dL มีอาการใจสั่น เหงื่อออก ควรรักษาอย่างไร?",
+opts:["ให้กินน้ำตาลทราย 2-3 ช้อน","ให้กิน glucose tablet หรือ dextrose 15-20 g แล้วตรวจ BG ซ้ำ 15 นาที","ให้ดื่ม orange juice 1 แก้ว","ให้ฉีด glucagon ทันที"],
+ans:1,
+exp:"กรณีนี้สำคัญมาก: ผู้ป่วยกิน Acarbose ซึ่งบล็อก α-glucosidase → ห้ามให้ sucrose (น้ำตาลทราย) หรืออาหารที่ต้องย่อยก่อน ต้องให้ glucose (monosaccharide, dextrose) โดยตรงเท่านั้น ขนาด 15-20 g → ตรวจ BG 15 นาที ถ้ายังต่ำ → ให้ซ้ำ Orange juice ก็อาจใช้ได้ (มี fructose + glucose) แต่ glucose tablet แน่ใจที่สุด"},
+
+{id:47,part:"P3",topic:"Insulin initiation - Nocturnal",
+q:"ผู้ป่วย T2DM HbA1c 8.2% FBS 178 mg/dL Postprandial 145 mg/dL กิน Metformin + Glipizide แล้ว แพทย์ตัดสินใจเพิ่ม insulin ควรเลือก regimen ใด?",
+opts:["Premixed insulin 70/30 BID","Regular insulin ก่อนอาหารทุกมื้อ 3×/วัน","Basal insulin (Glargine OD ก่อนนอน) เพิ่มเข้ากับ OAD เดิม","Rapid-acting analog ก่อนมื้อเที่ยงเท่านั้น"],
+ans:2,
+exp:"ผู้ป่วยมี FBS สูงเป็นปัญหาหลัก แต่ PPG พอควบคุมได้ด้วย OAD เดิม → Single basal insulin (Glargine ก่อนนอน) + ยาเดิมต่อ เป็น practical approach แรก Glargine ยับยั้ง nocturnal hepatic glucose output → ลด FBS ไม่มี peak → ลด nocturnal hypoglycemia titrate dose ตาม FBS target 80-130 mg/dL"},
+
+{id:48,part:"P3",topic:"Glycemic Target",
+q:"ผู้ป่วยสูงอายุ 80 ปี T2DM มีประวัติ หกล้มบ่อย cognitive impairment ควร target HbA1c เท่าไร?",
+opts:["< 6.5% เพื่อป้องกัน complications","< 7.0% ตาม standard guideline","< 8.5% เพราะ hypoglycemia risk สูงและ benefit จาก tight control น้อยลง","ไม่ต้อง target HbA1c ในผู้สูงอายุ"],
+ans:2,
+exp:"ADA 2023 แนะนำ individualized targets: ผู้สูงอายุที่มี frailty, multiple comorbidities, cognitive impairment, limited life expectancy → Relax target เป็น < 8.5% (หรือ < 9% บางกรณี) เหตุผล: hypoglycemia อันตรายมาก (หกล้ม, cardiac events), benefit จาก tight control ใช้เวลา 5-10 ปีจึงเห็นผล ซึ่งอาจไม่ทัน"},
+
+{id:49,part:"P3",topic:"Drug Selection - Weight",
+q:"ผู้ป่วยหญิง 45 ปี T2DM BMI 38 kg/m² HbA1c 8.5% กิน Metformin max dose ต้องการลดน้ำหนักด้วย ควรเพิ่มยาอะไร?",
+opts:["SFU เพราะ HbA1c ยังสูง","TZD เพราะลด insulin resistance","GLP-1 RA (Liraglutide หรือ Semaglutide) เพราะลด HbA1c + ลดน้ำหนักได้","DPP-4i เพราะ neutral weight"],
+ans:2,
+exp:"GLP-1 RA เหมาะที่สุดในผู้ป่วยที่ต้องการลดน้ำหนัก: ลด HbA1c 0.8-2%, ลดน้ำหนัก 3-5 kg (Liraglutide) หรือมากกว่า (Semaglutide) Liraglutide และ Semaglutide ได้รับ FDA approval สำหรับ obesity/weight management ด้วย SFU/TZD ทำให้น้ำหนักเพิ่ม DPP-4i neutral แต่ไม่ช่วยลด"},
+
+{id:50,part:"P3",topic:"Drug Selection - Hypoglycemia Risk",
+q:"ผู้ป่วยชาย 68 ปี T2DM ทำงานเป็น นักบิน ต้องการยาที่มี hypoglycemia risk ต่ำที่สุด ควรหลีกเลี่ยงยาใด?",
+opts:["Metformin","DPP-4 inhibitors","Sulfonylureas (โดยเฉพาะ Glyburide)","SGLT2 inhibitors"],
+ans:2,
+exp:"SFU โดยเฉพาะ Glyburide มี hypoglycemia risk สูงที่สุดในบรรดา oral agents เพราะ glucose-independent mechanism + duration ยาว (16-24 ชม.) ในผู้ที่ต้องการ cognitive function สูง เช่น นักบิน pilot ควรหลีกเลี่ยง ยาที่ hypoglycemia risk ต่ำ: Metformin, DPP-4i, SGLT2i, TZD (เดี่ยว), AGI"},
+
+{id:51,part:"P3",topic:"SGLT2i - Renal",
+q:"ผู้ป่วย T2DM + CKD stage 4 (eGFR 22 mL/min) แพทย์ต้องการใช้ SGLT2i เพื่อ renoprotection คำแนะนำที่ถูกต้องคืออะไร?",
+opts:["ห้ามใช้ทุก SGLT2i เมื่อ eGFR < 30","Dapagliflozin หรือ Empagliflozin ใช้ได้ตาม ADA recommendation ที่ eGFR ≥ 20 เพื่อ renoprotection แม้ glycemic efficacy จะลดลง","ใช้ได้เฉพาะ Canagliflozin เท่านั้น","ต้องรอให้ eGFR > 45 ก่อนเริ่ม"],
+ans:1,
+exp:"ADA 2023 ปรับ eGFR threshold ลงเหลือ ≥ 20 mL/min สำหรับ Dapagliflozin (DAPA-CKD: eGFR > 25) และ Empagliflozin เพื่อ renoprotection แม้ว่า glycemic efficacy จะลดลงมากเมื่อ eGFR ต่ำ แต่ CV/renal benefit ยังคงอยู่ ต้องอธิบายผู้ป่วยว่าใช้เพื่อปกป้องไต ไม่ใช่หลักเพื่อลดน้ำตาล"},
+
+{id:52,part:"P3",topic:"Acarbose dosing",
+q:"Acarbose ควรรับประทานอย่างไรให้ได้ผลดีที่สุด?",
+opts:["30 นาทีก่อนอาหาร","พร้อมคำแรกของอาหาร","หลังอาหาร 1 ชั่วโมง","ก่อนนอน"],
+ans:1,
+exp:"Acarbose ต้องรับประทาน พร้อมคำแรกของอาหาร (with the first bite of each meal) เพื่อให้ยาอยู่ที่ brush border ของ small intestine พร้อมกับคาร์โบไฮเดรตที่กลืนลงมา → ยับยั้ง α-glucosidase → ชะลอการย่อย ถ้ากินก่อน/หลังอาหารมาก → ยาไม่ได้ผล"},
+
+{id:53,part:"P3",topic:"TZD clinical use",
+q:"ผู้ป่วยชาย T2DM ต้องการยาที่มี durable effect และ less secondary failure เมื่อเทียบกับ SFU ควรพิจารณายาใด?",
+opts:["Metformin เปลี่ยนเป็น max dose","เพิ่ม Pioglitazone (TZD) เพราะ PPAR-γ mechanism → ผล durable กว่า SFU","เพิ่ม DPP-4i เพราะไม่เพิ่มน้ำหนัก","เพิ่ม SGLT2i เพราะลด CV events"],
+ans:1,
+exp:"TZD (Pioglitazone) มีผล durable กว่า SFU ในระยะยาว เพราะทำงานที่ระดับ gene transcription (PPAR-γ) → เพิ่ม insulin sensitivity → ลด demand ของ beta cell (ต่างจาก SFU ที่บังคับ beta cell หลั่งมากขึ้น → เสื่อมเร็วกว่า) อย่างไรก็ตามต้องระวัง: บวม, น้ำหนักขึ้น, CHF risk"},
+
+{id:54,part:"P3",topic:"Discontinuation insulin",
+q:"ผู้ป่วย T2DM ถูกเริ่ม insulin เพื่อแก้ glucose toxicity HbA1c ลดจาก 10.5% เป็น 7.2% ใน 3 เดือน ขณะนี้ dose insulin 0.25 U/kg/วัน ควรทำอย่างไร?",
+opts:["เพิ่มขนาด insulin ต่อไป","พิจารณาหยุด insulin และเปลี่ยนกลับเป็น OHA (SFU หรือ SFU + Metformin) เพราะ dose < 0.3-0.4 U/kg","รักษา insulin ต่อตลอดชีวิต","เพิ่ม TZD ร่วมกับ insulin"],
+ans:1,
+exp:"แนวทางการหยุด insulin ใน T2DM หลัง glucose toxicity แก้ไขแล้ว: ลด dose 10-15%/1-2 สัปดาห์ เมื่อ dose < 0.3-0.4 U/kg → เปลี่ยนเป็น OHA เหตุผล: glucose toxicity แก้ไขแล้ว → beta cell function ดีขึ้น → insulin sensitivity ดีขึ้น → อาจควบคุมได้ด้วย OHA ต้อง monitor BG อย่างใกล้ชิด"},
+
+{id:55,part:"P3",topic:"Lipohypertrophy",
+q:"ผู้ป่วย T1DM ฉีด insulin มา 5 ปี มาพบแพทย์ด้วยน้ำตาลควบคุมไม่ได้ทั้งๆ ที่กิน dose เท่าเดิม สังเกตเห็นก้อนแข็งที่หน้าท้องตรงตำแหน่งฉีด สาเหตุที่เป็นไปได้มากที่สุดคืออะไร?",
+opts:["DKA กำลังจะเกิด","Lipohypertrophy → ดูดซึม insulin ช้าลง unpredictable → น้ำตาลควบคุมไม่ได้","แพ้ insulin","Insulin resistance จาก anti-insulin antibody"],
+ans:1,
+exp:"Lipohypertrophy เกิดจากฉีด insulin ซ้ำที่เดิมนานๆ → SC tissue หนาขึ้นจาก lipogenic effect ของ insulin → บริเวณนั้นมีการดูดซึมช้าและ unpredictable → BG control แย่ลงทั้งที่ dose เท่าเดิม รักษา: สลับตำแหน่งฉีดอย่างสม่ำเสมอ (rotate sites), หลีกเลี่ยง lipohypertrophy area"},
+
+{id:56,part:"P3",topic:"GLP-1 RA precautions",
+q:"ผู้ป่วยมีประวัติ medullary thyroid carcinoma (MTC) ในครอบครัว T2DM ควรหลีกเลี่ยงยาใด?",
+opts:["Metformin","GLP-1 Receptor Agonists","SGLT2 inhibitors","Sulfonylureas"],
+ans:1,
+exp:"GLP-1 RA C/I ในผู้ที่มีประวัติส่วนตัวหรือครอบครัวเป็น Medullary Thyroid Carcinoma (MTC) หรือ MEN type 2 (Multiple Endocrine Neoplasia type 2) เพราะ GLP-1 receptor พบที่ thyroid C-cells → อาจกระตุ้น การเจริญของ C-cells ในสัตว์ทดลอง (rodents) แม้จะยังไม่พิสูจน์ชัดในมนุษย์"},
+
+{id:57,part:"P3",topic:"Metformin B12",
+q:"ผู้ป่วยหญิง T2DM กิน Metformin 1000 mg BID มา 8 ปี มาด้วยอาการชาปลายมือปลายเท้า ตรวจ EMNG ผิดปกติ ควรตรวจอะไรเพิ่มเติมก่อน diagnose diabetic neuropathy?",
+opts:["Renal function ดู GFR","ระดับ Vitamin B12 ใน serum เพราะ Metformin ลดการดูดซึม B12 → B12 deficiency neuropathy","HbA1c ดูว่าควบคุมดีหรือเปล่า","Thyroid function"],
+ans:1,
+exp:"Metformin ระยะยาวลดการดูดซึม B12 ที่ ileum → B12 deficiency → peripheral neuropathy ซึ่งอาการเหมือน diabetic peripheral neuropathy มาก ต้องตรวจ serum B12 ก่อน diagnose diabetic neuropathy เพราะ treatment ต่างกัน: ถ้าเป็น B12 deficiency → supplement B12 → neuropathy อาจดีขึ้น"},
+
+{id:58,part:"P3",topic:"Drug Selection - Postprandial",
+q:"ผู้ป่วย T2DM มี FBS 115 mg/dL (ปกติ) แต่ 2-hour postprandial glucose 215 mg/dL HbA1c 7.6% ยาใดเหมาะที่สุดสำหรับ postprandial hyperglycemia โดยเฉพาะ?",
+opts:["Metformin เพราะลด FPG เป็นหลัก","Basal insulin (Glargine OD ก่อนนอน)","Alpha-glucosidase inhibitor (Acarbose) หรือ Meglitinides","Sulfonylureas เพราะควบคุมได้ตลอดวัน"],
+ans:2,
+exp:"ผู้ป่วยมีปัญหาหลักที่ postprandial glucose สูง แต่ fasting ปกติ ยาที่เหมาะ: Acarbose (ชะลอ carbo absorption → ลด glucose spike หลังมื้อ) หรือ Meglitinides/Repaglinide (onset เร็ว-สั้น ควบคุม meal-related glucose) หรือ GLP-1 RA (ชะลอ gastric emptying + glucose-dependent insulin) Metformin/Basal insulin เหมาะ FPG มากกว่า"},
+
+{id:59,part:"P3",topic:"DPP-4i Safety",
+q:"ผู้ป่วย T2DM มีประวัติ Heart Failure (NYHA class II) ควรหลีกเลี่ยง DPP-4i ชนิดใด?",
+opts:["Sitagliptin","Linagliptin","Alogliptin","Saxagliptin"],
+ans:3,
+exp:"SAVOR-TIMI 53 trial (2013) พบว่า Saxagliptin เพิ่ม heart failure hospitalization 3.5% vs 2.8% (HR 1.27, p=0.007) ทั้งที่ไม่เพิ่ม CV mortality → FDA เพิ่ม warning เรื่อง HF Sitagliptin (TECOS), Alogliptin (EXAMINE), Linagliptin (CARMELINA) ไม่พบ signal นี้ ผู้ป่วย HF ควรหลีกเลี่ยง Saxagliptin"},
+
+{id:60,part:"P3",topic:"Insulin ADR - Nocturnal hypo",
+q:"ผู้ป่วยใช้ NPH insulin ก่อนนอน รายงานว่าตื่นขึ้นมาตอนเช้ามีอาการปวดหัว เสื้อผ้าเปียก (เหงื่อออกตอนกลางคืน) ตรวจ BG เช้า 142 mg/dL การตีความที่ถูกต้องคืออะไร?",
+opts:["BG เช้าปกติดี ไม่มีปัญหา","น่าจะเป็น dawn phenomenon (น้ำตาลพุ่งช่วงเช้ามืด)","อาจเกิด nocturnal hypoglycemia แล้ว rebound hyperglycemia (Somogyi effect) ต้องตรวจ BG ตี 2-3","ต้องเพิ่มขนาด NPH เพราะ BG เช้ายังสูง"],
+ans:2,
+exp:"Nocturnal hypoglycemia signs: nightmares, restless sleep, profuse sweating, morning headache BG เช้าที่สูง อาจเป็น Somogyi effect (rebound hyperglycemia หลัง nocturnal hypo) → counter-regulatory hormones พุ่ง → BG สูงตอนเช้า ต้องตรวจ BG ตี 2-3 เพื่อยืนยัน ถ้าตี 2-3 ต่ำ → ลด NPH dose หรือเปลี่ยนเป็น long-acting analog"},
+
+{id:61,part:"P3",topic:"TZD Monitoring",
+q:"ก่อนเริ่มใช้ Pioglitazone ควรตรวจอะไร และควรติดตามอย่างไร?",
+opts:["ตรวจ HbA1c เพื่อ baseline เท่านั้น","ตรวจ Liver function ก่อนเริ่ม และทุก 2 เดือนในปีแรก จากนั้นตามความเหมาะสม","ตรวจ renal function ทุกเดือน","ตรวจ CBC ทุก 3 เดือน"],
+ans:1,
+exp:"TZD monitoring: LFT ก่อนเริ่ม เพราะ C/I ใน active liver disease และ liver enzyme > 2.5-3× ULN ตรวจทุก 2 เดือนในปีแรก → periodically ถ้าปกติ หยุดยาถ้า liver enzyme > 3× ULN นอกจากนี้ติดตาม: น้ำหนัก/บวม (fluid retention), HbA1c, bladder symptoms (bladder cancer risk)"},
+
+{id:62,part:"P3",topic:"Insulin Factors",
+q:"ผู้ป่วย T2DM ฉีด insulin ที่ต้นแขนขวาแล้วออกไปวิ่งตอนบ่าย น้ำตาลลดลงเร็วมากผิดปกติ เหตุใด?",
+opts:["ออกกำลังกายลด insulin requirement","Exercise ของ injected area (ต้นแขน) → ↑ blood flow → ดูดซึม insulin เร็วขึ้น → onset เร็วกว่าปกติ","วิ่งทำให้ liver หยุดสร้าง glucose","Insulin ที่ต้นแขนมี bioavailability ต่ำกว่า"],
+ans:1,
+exp:"Exercise ของ injected area เพิ่ม blood flow → ดูดซึม insulin เร็วขึ้นมาก → insulin peak ขึ้นเร็วกว่าที่คาด → hypoglycemia คำแนะนำ: ถ้าจะออกกำลังกาย ควรฉีดที่ abdomen แทน (ไม่ได้ exercise) Factors ที่เพิ่ม insulin absorption: ↑ temperature, massage, exercise ที่บริเวณฉีด"},
+
+{id:63,part:"P3",topic:"Insulin Initiation urgency",
+q:"ผู้ป่วย T2DM มาด้วย BG 450 mg/dL มี ketone ใน urine 3+ อ่อนเพลียมาก ไม่ได้ดูแลตัวเองมาหลายวัน ควรรักษาอย่างไร?",
+opts:["เพิ่ม Metformin เป็น max dose","เพิ่ม SFU เพื่อกระตุ้น insulin","เริ่ม Insulin ทันทีเพราะมี severe hyperglycemia + ketonemia","เพิ่ม DPP-4i เพราะ safe ดี"],
+ans:2,
+exp:"ผู้ป่วยมี severe hyperglycemia + ketonuria → hyperglycemic crisis / DKA-like state ต้องเริ่ม insulin ทันที (C/I เกือบทุกยากิน ยกเว้น metformin ที่อาจใช้ร่วม) Severe hyperglycemia + ketonemia = indication ชัดเจนสำหรับ insulin ไม่ว่าจะเป็น T1 หรือ T2DM"},
+
+{id:64,part:"P3",topic:"Pregnancy DM",
+q:"ผู้ป่วย T2DM วัย 32 ปี ตั้งครรภ์ 10 สัปดาห์ ยาในรายการใดห้ามใช้ในขณะตั้งครรภ์?",
+opts:["Insulin (Regular)","Insulin NPH","Metformin (บางแนวทางอนุญาต แต่ยังเป็นที่ถกเถียง)","Sulfonylurea, TZD, GLP-1 RA, DPP-4i, SGLT2i"],
+ans:3,
+exp:"ในการตั้งครรภ์ ยาที่ปลอดภัย: Insulin (เป็น drug of choice เพราะไม่ผ่านรก) Metformin: บางแนวทางอนุญาต (ผ่านรก แต่ safety data ดีพอ) ยาที่ห้ามใช้: SFU (ผ่านรก → fetal hypoglycemia), TZD (teratogenic), GLP-1 RA, DPP-4i, SGLT2i (ข้อมูล safety ไม่เพียงพอ)"},
+
+{id:65,part:"P3",topic:"Drug Efficacy",
+q:"จากตาราง HbA1c reduction ยาใดมีประสิทธิภาพลด HbA1c ได้มากที่สุด?",
+opts:["Sulfonylureas (1-2%)","Metformin (1-2%)","Insulin (1.5-3.5%)","GLP-1 RA (0.8-2%)"],
+ans:2,
+exp:"ลำดับ HbA1c reduction: Insulin (1.5-3.5%) > SFU ≈ Metformin (1-2%) > GLP-1 RA (0.8-2%) > TZD (0.5-1.4%) > Meglitinides (1-1.5%) > DPP-4i (0.5-0.9%) ≈ SGLT2i (0.4-0.9%) > AGI (0.4-0.8%) Insulin มีประสิทธิภาพสูงสุดและไม่มี ceiling effect สามารถ titrate ขึ้นได้เรื่อยๆ"},
+
+// ===== PART 4: COMPLICATIONS (15) =====
+{id:66,part:"P4",topic:"CHD",
+q:"ผู้ป่วย T2DM มีความเสี่ยง CHD สูงกว่าคนที่ไม่เป็นเบาหวานเท่าใด?",
+opts:["เท่ากัน","1.5 เท่า","2-3 เท่า","5 เท่า"],
+ans:2,
+exp:"ผู้ป่วย T2DM เสี่ยงเป็น CHD สูงกว่า 2-3 เท่า และเสี่ยงเสียชีวิตหลัง MI สูงกว่า 2-3 เท่า CHD รับผิดชอบ ~50% ของการเสียชีวิตใน T2DM สาเหตุ: metabolic syndrome → dyslipidemia (↑TG, ↓HDL, ↑small dense LDL) + hypertension + hyperglycemia → endothelial dysfunction → atherosclerosis"},
+
+{id:67,part:"P4",topic:"Dyslipidemia",
+q:"ผู้ป่วย T2DM อายุ 52 ปี ไม่มี ASCVD LDL 118 mg/dL ควรใช้ statin intensity ใดและ target LDL คือเท่าใด?",
+opts:["Low-intensity statin; target < 130 mg/dL","Moderate-intensity statin; target < 100 mg/dL","High-intensity statin; target < 70 mg/dL","ไม่ต้องใช้ statin เพราะ LDL ยังไม่สูง"],
+ans:1,
+exp:"ADA 2023: DM อายุ 40-75 ปี ไม่มี ASCVD → Moderate-intensity statin + lifestyle therapy เป้าหมาย LDL < 100 mg/dL ถ้า DM + multiple CV risk factors → พิจารณา High-intensity statin → target < 70 mg/dL ถ้า established CHD → target < 55 mg/dL"},
+
+{id:68,part:"P4",topic:"Statin Intensity",
+q:"ยา Rosuvastatin 20 mg/day จัดอยู่ใน statin intensity ระดับใด?",
+opts:["Low-intensity","Moderate-intensity","High-intensity","Ultra-high intensity"],
+ans:2,
+exp:"High-intensity statin: Rosuvastatin 20-40 mg หรือ Atorvastatin 40-80 mg → ลด LDL ≥ 50% Moderate-intensity: Rosuvastatin 5-10 mg, Atorvastatin 10-20 mg, Simvastatin 20-40 mg → ลด LDL 30-49% Low-intensity: Simvastatin 10 mg, Pravastatin 10-40 mg → ลด LDL < 30%"},
+
+{id:69,part:"P4",topic:"Nephropathy Screening",
+q:"ผู้ป่วย T2DM รายใหม่ วินิจฉัยได้ 1 เดือน ควรตรวจคัดกรอง nephropathy เมื่อใด?",
+opts:["รอ 5 ปีก่อนค่อยเริ่มตรวจ","ตรวจทันทีตั้งแต่วินิจฉัย และทุกปีหลังจากนั้น","ตรวจเฉพาะเมื่อมีอาการบวม","ตรวจเมื่อ creatinine สูงขึ้น"],
+ans:1,
+exp:"T2DM: คัดกรอง nephropathy ตั้งแต่วินิจฉัย เพราะ ~7% มี microalbuminuria อยู่แล้วตอนวินิจฉัย T2DM อาจมีอยู่หลายปีก่อนวินิจฉัย ต่างจาก T1DM ที่เริ่มตรวจหลัง 5 ปี วิธี: ACR จาก spot urine ทุกปี + eGFR ทุกปี"},
+
+{id:70,part:"P4",topic:"Nephropathy - ACR",
+q:"ค่า albumin-to-creatinine ratio (ACR) เท่าใดจึงจะเรียกว่า albuminuria?",
+opts:["ACR ≥ 10 μg/mg","ACR ≥ 20 μg/mg","ACR ≥ 30 μg/mg","ACR ≥ 300 μg/mg"],
+ans:2,
+exp:"Albuminuria นิยาม: ACR ≥ 30 μg/mg creatinine ใน spot urine ต้องพบ abnormal 2 ใน 3 ครั้ง ใน 3-6 เดือน (เพราะ day-to-day variability สูง) Microalbuminuria: 30-300 μg/mg Macroalbuminuria (overt proteinuria): > 300 μg/mg ควรเก็บ first-void ตอนเช้าเพื่อ reduce variability"},
+
+{id:71,part:"P4",topic:"Nephropathy Treatment",
+q:"ผู้ป่วย T2DM มี eGFR 55 mL/min ACR 85 μg/mg BP 135/85 mmHg ยาใดเหมาะที่สุดเป็น cornerstone ของการรักษา?",
+opts:["Amlodipine (CCB)","ACEi หรือ ARB เพราะลด glomerular hypertension + ลด proteinuria","Furosemide (loop diuretic)","Beta-blocker"],
+ans:1,
+exp:"ACEi หรือ ARB เป็น drug of choice ใน diabetic nephropathy เพราะ: ลด glomerular hypertension (dilate efferent arteriole > afferent), ลด proteinuria, ชะลอ CKD progression ไม่ขึ้นกับ BP lowering effect เพิ่ม SGLT2i เพื่อ additional renoprotection (CREDENCE, DAPA-CKD) BP target < 130/80 mmHg"},
+
+{id:72,part:"P4",topic:"Retinopathy Screening",
+q:"ผู้ป่วย T1DM อายุ 20 ปี วินิจฉัยมา 3 ปี ควรเริ่มตรวจ retinopathy เมื่อใด?",
+opts:["ตรวจทันทีตั้งแต่วินิจฉัย","ตรวจหลัง 5 ปีจากวินิจฉัย → ทุกปีหลังจากนั้น","ตรวจเมื่อสายตาพร่ามัว","ตรวจเมื่อ HbA1c > 9%"],
+ans:1,
+exp:"T1DM: dilated retinal exam ภายใน 5 ปีหลังวินิจฉัย เพราะ retinopathy ไม่พบใน 5 ปีแรก (ต้องใช้เวลาสะสม) T2DM: ตรวจทันทีหลังวินิจฉัย (อาจมีอยู่แล้ว เพราะ T2DM มักมีก่อนวินิจฉัยหลายปี) ทั้งคู่: ตรวจทุกปีหลังจากนั้น ADA แนะนำ annual comprehensive eye exam"},
+
+{id:73,part:"P4",topic:"Retinopathy Prevention",
+q:"วิธีที่ดีที่สุดในการป้องกันและชะลอ diabetic retinopathy คืออะไร?",
+opts:["ใช้ยาหยอดตาพิเศษ","ผ่าตัด vitrectomy preventive","Optimize glycemic control + Optimize BP control + Optimize lipid control","รับประทาน Vitamin A supplement"],
+ans:2,
+exp:"การป้องกัน/ชะลอ retinopathy: Triple optimization 1) Glycemic control: HbA1c < 7% 2) BP control: < 130/80 mmHg 3) Lipid control: LDL < 100 mg/dL ทั้งสามปัจจัย ล้วนมีหลักฐานว่าลด progression ของ retinopathy เมื่อเกิดแล้วรักษา: Laser photocoagulation, Anti-VEGF injection, Vitrectomy"},
+
+{id:74,part:"P4",topic:"Neuropathy - Peripheral",
+q:"ผู้ป่วย T2DM มาด้วยอาการชาและปวดแสบปวดร้อนที่เท้าทั้งสองข้างตอนกลางคืน ตรวจ monofilament test ไม่รู้สึก ยาใดเป็น first-line สำหรับอาการปวด?",
+opts:["Opioids (Tramadol)","NSAIDs (Ibuprofen)","Gabapentinoids (Pregabalin/Gabapentin) หรือ SNRIs (Duloxetine)","Aspirin"],
+ans:2,
+exp:"First-line สำหรับ diabetic neuropathic pain: Gabapentinoids (Pregabalin, Gabapentin): ยับยั้ง voltage-gated Ca²⁺ channels → ลด neuronal excitability → ลดปวด SNRIs (Duloxetine): ↑ serotonin + norepinephrine → ลดการส่งสัญญาณปวด TCAs (Amitriptyline): ได้ผลแต่ ADR มาก Sodium channel blockers ก็เป็น option NSAIDs: ไม่มี evidence ใน neuropathic pain"},
+
+{id:75,part:"P4",topic:"Diabetic Foot",
+q:"เหตุใด peripheral neuropathy จึงนำไปสู่ diabetic foot ได้?",
+opts:["Neuropathy ทำให้หลอดเลือดแดงตีบ","↓ Sensation → ผู้ป่วยไม่รู้สึกแผลหรือรอยกด → แผลลุกลามโดยไม่ได้รักษา → ติดเชื้อรุนแรง → osteomyelitis → amputation","Neuropathy ทำให้กระดูกเปราะ","Neuropathy กระตุ้น inflammatory response"],
+ans:1,
+exp:"กลไก diabetic foot: Peripheral neuropathy → ↓ pain/pressure sensation → ผู้ป่วยไม่รู้ว่ามีแผล รอยกด หรือรองเท้าคับ → แผลลุกลามหลายสัปดาห์โดยไม่ได้รักษา → anaerobic infection → osteomyelitis ร่วมกับ PAD (ischemia) → impaired healing → major amputation prevention: annual foot exam, appropriate footwear, patient education"},
+
+{id:76,part:"P4",topic:"Hypertension in DM",
+q:"ผู้ป่วย T2DM BP 145/88 mmHg มี microalbuminuria ACR 65 μg/mg ยา antihypertensive ชนิดใดควรเลือกเป็น first-line?",
+opts:["Beta-blocker","Calcium channel blocker","ACEi หรือ ARB","Thiazide diuretic"],
+ans:2,
+exp:"ผู้ป่วย DM + hypertension + albuminuria → ACEi หรือ ARB เป็น first-line เพราะ: 1) ลด BP ถึง target < 130/80, 2) ลด glomerular hypertension → ลด proteinuria, 3) ชะลอ nephropathy progression นอกเหนือจาก BP effect ถ้า BP ยังไม่ถึง target → เพิ่ม CCB หรือ Thiazide diuretic Beta-blocker อาจ mask hypo symptoms"},
+
+{id:77,part:"P4",topic:"Autonomic Neuropathy",
+q:"ผู้ป่วย T2DM มาด้วยอาการท้องอืด คลื่นไส้ หลังกินข้าวน้อย รู้สึกอิ่มเร็ว น้ำตาลควบคุมได้ยากขึ้น ภาวะใดที่น่าจะเป็นสาเหตุ?",
+opts:["Peripheral neuropathy","Gastroparesis จาก autonomic neuropathy → delayed gastric emptying → glucose absorption ไม่ predictable","DKA","Metformin GI side effects"],
+ans:1,
+exp:"Gastroparesis จาก diabetic autonomic neuropathy: vagal nerve damage → ↓ gastric motility → delayed gastric emptying → อิ่มเร็ว, ท้องอืด, คลื่นไส้ → glucose absorption ไม่สม่ำเสมอ → hypoglycemia + hyperglycemia สลับกัน ทำให้ควบคุมน้ำตาลยากมาก การรักษา: Metoclopramide หรือ Domperidone, small frequent meals, optimize glycemic control"},
+
+{id:78,part:"P4",topic:"Multifactorial Approach",
+q:"การลด DM complications อย่างมีประสิทธิภาพสูงสุดต้องทำอะไร?",
+opts:["ควบคุมน้ำตาลอย่างเดียว HbA1c < 7%","Multifactorial approach: glycemic control + BP control + lipid management + CVD prevention + lifestyle modification","ควบคุม diet อย่างเดียว","ออกกำลังกายอย่างเดียว"],
+ans:1,
+exp:"UKPDS และ Steno-2 trial แสดงว่า Multifactorial intervention ลด complications ได้มากกว่าการควบคุมน้ำตาลเพียงอย่างเดียวอย่างมีนัยสำคัญ องค์ประกอบ: 1) HbA1c < 7%, 2) BP < 130/80, 3) LDL < 100 mg/dL, 4) CVD drugs (aspirin, statin, ACEi/ARB), 5) Lifestyle (diet + exercise), 6) Annual monitoring (eye, foot, kidney)"},
+
+{id:79,part:"P4",topic:"Aspirin",
+q:"ผู้ป่วย T2DM อายุ 58 ปี ไม่มีประวัติ CVD LDL 95 mg/dL BP 128/80 มี 2 ข้อสงสัยว่าควรให้ Aspirin หรือไม่ คำแนะนำที่ถูกต้องคืออะไร?",
+opts:["ให้ Aspirin 75-162 mg/วัน ทุกคนที่เป็น DM","พิจารณา Aspirin เป็น primary prevention ในผู้ที่มี increased CV risk หลังพูดคุย benefit vs. bleeding risk","ให้ Aspirin เฉพาะหลัง MI เท่านั้น","ห้ามให้ Aspirin ในผู้ป่วย DM เพราะเพิ่ม bleeding risk"],
+ans:1,
+exp:"ADA 2023: Aspirin 75-162 mg/วัน อาจพิจารณาเป็น primary prevention ในผู้ที่มี increased CV risk (ไม่ใช่ทุกคน) ต้องพูดคุย benefit vs. comparable increased bleeding risk ผู้ป่วยรายนี้: อายุ 58 ปี ไม่มี established CVD → ต้องประเมิน 10-year CV risk ถ้าสูงพอ → พิจารณา aspirin แต่ไม่ให้ทุกคน Secondary prevention (หลัง CVD): ให้ทุกราย"},
+
+{id:80,part:"P4",topic:"Neuropathy Screening",
+q:"ผู้ป่วย T2DM ควรได้รับการประเมิน diabetic peripheral neuropathy เมื่อใด?",
+opts:["เมื่อมีอาการชาหรือปวดเท่านั้น","ตั้งแต่วินิจฉัย T2DM และทุกปีหลังจากนั้น","หลัง 5 ปีจากวินิจฉัย เหมือน T1DM","เมื่อ HbA1c > 9% เท่านั้น"],
+ans:1,
+exp:"ADA แนะนำประเมิน diabetic peripheral neuropathy: T2DM: ตั้งแต่วินิจฉัย (เพราะ T2DM อาจมีอยู่ก่อนวินิจฉัยหลายปี) T1DM: หลัง 5 ปีจากวินิจฉัย ทั้งสองชนิด: ประเมินทุกปีหลังจากนั้น วิธีประเมิน: monofilament test, vibration testing, pinprick sensation, ankle reflexes, nerve conduction velocity foot exam ทุกปีเพื่อป้องกัน diabetic foot"}
+];
+
+let answers = {};
+let revealed = new Set();
+let currentFilter = 'all';
+
+function renderQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+
+  const parts = ['P1','P2','P3','P4'];
+
+  parts.forEach(partId => {
+    const questions = QUESTIONS.filter(q => {
+      if (currentFilter !== 'all' && q.part !== currentFilter) return false;
+      return q.part === partId;
+    });
+    if (questions.length === 0) return;
+
+    const partInfo = PARTS[partId];
+    const header = document.createElement('div');
+    header.className = 'part-header';
+    header.innerHTML = `${partInfo.label} <span>${partInfo.sub}</span>`;
+    container.appendChild(header);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'quiz-wrap';
+
+    questions.forEach(q => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      card.id = 'card-' + q.id;
+      
+      const ua = answers[q.id];
+      const isRev = revealed.has(q.id);
+      if (isRev && ua !== undefined) {
+        card.classList.add(ua === q.ans ? 'correct' : 'wrong');
+      }
+
+      const tagClass = { P1: 'tag-p1', P2: 'tag-p2', P3: 'tag-p3', P4: 'tag-p4' }[q.part];
+      const partLabel = { P1: 'Pathophysiology', P2: 'MOA/ADR/CI', P3: 'Clinical Use', P4: 'Complications' }[q.part];
+
+      card.innerHTML = `
+        <div class="q-head">
+          <div class="q-num">${q.id}</div>
+          <div class="q-text">${q.q}</div>
+        </div>
+        <div class="q-tags">
+          <span class="tag ${tagClass}">${partLabel}</span>
+          <span class="tag" style="background:#f3f4f6;color:#374151">${q.topic}</span>
+        </div>
+        <div class="opts" id="opts-${q.id}"></div>
+        <div class="explanation" id="exp-${q.id}">
+          <div class="exp-title">💡 คำอธิบาย</div>
+          ${q.exp}
+        </div>`;
+
+      wrap.appendChild(card);
+
+      const optsDiv = card.querySelector('#opts-' + q.id);
+      ['A','B','C','D'].forEach((k, j) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        let cls = '';
+        if (isRev) {
+          if (j === q.ans) cls = 'reveal-correct';
+          else if (ua === j) cls = 'reveal-wrong';
+          btn.disabled = true;
+        } else if (ua === j) {
+          cls = 'selected';
+        }
+        if (cls) btn.classList.add(cls);
+        btn.innerHTML = `<span class="opt-key">${k}.</span><span>${q.opts[j]}</span>`;
+        if (!isRev) {
+          btn.addEventListener('click', () => pickAnswer(q.id, j));
+        }
+        optsDiv.appendChild(btn);
+      });
+
+      if (isRev) {
+        card.querySelector('#exp-' + q.id).classList.add('show');
+      }
+    });
+
+    container.appendChild(wrap);
+  });
+
+  updateStats();
+}
+
+function pickAnswer(qid, opt) {
+  answers[qid] = opt;
+  revealed.add(qid);
+  
+  const q = QUESTIONS.find(x => x.id === qid);
+  const card = document.getElementById('card-' + qid);
+  card.classList.remove('correct', 'wrong');
+  card.classList.add(opt === q.ans ? 'correct' : 'wrong');
+
+  const optsDiv = card.querySelector('#opts-' + qid);
+  Array.from(optsDiv.children).forEach((btn, j) => {
+    btn.classList.remove('selected','reveal-correct','reveal-wrong');
+    if (j === q.ans) btn.classList.add('reveal-correct');
+    else if (j === opt) btn.classList.add('reveal-wrong');
+    btn.disabled = true;
+  });
+
+  const qNum = card.querySelector('.q-num');
+  qNum.style.background = opt === q.ans ? '#1D9E75' : '#E24B4A';
+
+  card.querySelector('#exp-' + qid).classList.add('show');
+  updateStats();
+}
+
+function revealAll() {
+  QUESTIONS.forEach(q => {
+    if (answers[q.id] === undefined) answers[q.id] = -1;
+    revealed.add(q.id);
+  });
+  renderQuiz();
+  showResult();
+}
+
+function showResult() {
+  const total = QUESTIONS.length;
+  const answered = Object.keys(answers).filter(id => revealed.has(parseInt(id))).length;
+  const correct = Object.keys(answers).filter(id => revealed.has(parseInt(id)) && parseInt(answers[id]) === QUESTIONS.find(q => q.id === parseInt(id)).ans).length;
+  const pct = Math.round(correct / total * 100);
+
+  const panel = document.getElementById('result-panel');
+  document.getElementById('result-score').textContent = `${correct} / ${total}`;
+  const msg = pct >= 80 ? '🎉 ยอดเยี่ยม! ความเข้าใจดีมาก' : pct >= 60 ? '👍 ผ่านเกณฑ์ ทบทวนส่วนที่ผิด' : '📚 ควรทบทวนเนื้อหาอีกครั้ง';
+  document.getElementById('result-msg').innerHTML = `${msg} (${pct}%)`;
+
+  const parts = ['P1','P2','P3','P4'];
+  const labels = ['Part 1<br>Pathophysiology','Part 2<br>MOA/ADR/CI','Part 3<br>Clinical','Part 4<br>Complications'];
+  const grid = document.getElementById('score-grid');
+  grid.innerHTML = parts.map((p, i) => {
+    const qs = QUESTIONS.filter(q => q.part === p);
+    const cor = qs.filter(q => revealed.has(q.id) && answers[q.id] === q.ans).length;
+    const tot = qs.length;
+    const pp = tot > 0 ? Math.round(cor/tot*100) : 0;
+    const col = pp >= 80 ? '#1D9E75' : pp >= 60 ? '#F59E0B' : '#E24B4A';
+    return `<div class="score-part"><div class="score-part-n" style="color:${col}">${cor}/${tot}</div><div class="score-part-l">${labels[i]}</div></div>`;
+  }).join('');
+
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+
+function showWrongOnly() {
+  const wrongIds = Object.keys(answers).filter(id => revealed.has(parseInt(id)) && parseInt(answers[id]) !== QUESTIONS.find(q => q.id === parseInt(id)).ans).map(id => parseInt(id));
+  if (wrongIds.length === 0) { alert('ไม่มีข้อที่ตอบผิด! 🎉'); return; }
+  document.querySelectorAll('.q-card').forEach(card => {
+    const id = parseInt(card.id.replace('card-', ''));
+    card.style.display = wrongIds.includes(id) ? '' : 'none';
+  });
+  document.querySelectorAll('.part-header, .quiz-wrap').forEach(el => el.style.display = '');
+}
+
+function showAll() {
+  document.querySelectorAll('.q-card, .part-header, .quiz-wrap').forEach(el => el.style.display = '');
+}
+
+function resetAll() {
+  if (!confirm('รีเซ็ตทั้งหมด? คำตอบทั้งหมดจะหายไป')) return;
+  answers = {};
+  revealed = new Set();
+  currentFilter = 'all';
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('act'));
+  document.querySelector('.pill').classList.add('act');
+  document.getElementById('result-panel').classList.remove('show');
+  renderQuiz();
+}
+
+function filterPart(part, el) {
+  currentFilter = part;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('act'));
+  el.classList.add('act');
+  showAll();
+  renderQuiz();
+}
+
+function updateStats() {
+  const total = QUESTIONS.length;
+  const ans = Object.keys(answers).filter(id => revealed.has(parseInt(id))).length;
+  const cor = Object.keys(answers).filter(id => revealed.has(parseInt(id)) && parseInt(answers[id]) === QUESTIONS.find(q => q.id === parseInt(id)).ans).length;
+  const wrg = ans - cor;
+  const pct = ans > 0 ? Math.round(cor / ans * 100) : '-';
+
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-ans').textContent = ans;
+  document.getElementById('s-cor').textContent = cor;
+  document.getElementById('s-wrg').textContent = wrg;
+  document.getElementById('s-pct').textContent = pct === '-' ? '-' : pct + '%';
+  document.getElementById('prog').style.width = Math.round(ans / total * 100) + '%';
+  // บันทึกประวัติ
+  saveProgress('DM_MCQ', 'ยารักษาโรคเบาหวาน', '🩸', ans, typeof pct === 'number' ? cor : 0, total);
+}
+
+function saveProgress(quizId, quizName, quizIcon, answered, correct, total) {
+  try {
+    if (window.opener && window.opener.recordQuizProgress) {
+      window.opener.recordQuizProgress(quizId, quizName, quizIcon, answered, correct, total);
+    }
+    // Store directly in localStorage for cross-tab sync
+    const HISTORY_KEY = 'pharma_quiz_history';
+    const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    if (answered === 0) return;
+    const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+    const entry = { quizId, quizName, quizIcon, date: new Date().toISOString(), answered, correct, total, pct };
+    const filtered = h.filter(x => x.quizId !== quizId);
+    const sameQuiz = h.filter(x => x.quizId === quizId).slice(0, 2);
+    const newH = [entry, ...sameQuiz, ...filtered];
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(newH.slice(0, 12)));
+  } catch(e) {}
+}
+
+renderQuiz();
+</script>
+<script src="supabase_config.js"></script>
+</body>
+</html>
