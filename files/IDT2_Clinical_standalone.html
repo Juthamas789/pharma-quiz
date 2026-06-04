@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบ: IDT2 Clinical Scenario 60 ข้อ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun','TH Sarabun New',Arial,sans-serif;background:#f4f6f9;color:#1a1a2e;font-size:15px;line-height:1.6}
+.header{background:linear-gradient(135deg,#1a472a,#2d6a4f);color:#fff;padding:1.5rem 2rem;text-align:center}
+.header h1{font-size:1.4rem;font-weight:700;margin-bottom:4px}
+.header p{font-size:0.9rem;opacity:.85}
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4);padding:5px 14px;border-radius:20px;font-size:13px;cursor:pointer;text-decoration:none;margin-bottom:10px;font-family:inherit}
+.back-btn:hover{background:rgba(255,255,255,0.3)}
+.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:#fff;border-bottom:1px solid #dde3ef}
+.stat{text-align:center;padding:10px 8px;border-right:1px solid #dde3ef}
+.stat:last-child{border-right:none}
+.stat-n{font-size:1.4rem;font-weight:700;color:#1a472a}
+.stat-n.ans{color:#2d6a4f}.stat-n.cor{color:#1D9E75}.stat-n.wrg{color:#E24B4A}
+.stat-l{font-size:10px;color:#666;margin-top:1px}
+.progress-wrap{background:#fff;padding:8px 1.5rem;border-bottom:1px solid #dde3ef}
+.progress-bar{height:5px;background:#e8edf5;border-radius:5px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#1D9E75,#52c8a4);border-radius:5px;transition:width .4s}
+.controls{background:#fff;padding:10px 1.5rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #dde3ef}
+.btn{padding:6px 14px;border-radius:20px;border:1px solid #2d6a4f;cursor:pointer;font-size:13px;font-family:inherit;background:#fff;color:#2d6a4f;transition:all .15s}
+.btn:hover{background:#2d6a4f;color:#fff}
+.btn.danger{border-color:#c0392b;color:#c0392b}.btn.danger:hover{background:#c0392b;color:#fff}
+.btn.success{border-color:#1D9E75;color:#1D9E75}.btn.success:hover{background:#1D9E75;color:#fff}
+.filter-row{background:#fff;padding:8px 1.5rem;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:2px solid #dde3ef}
+.filter-row span.lbl{font-size:12px;color:#555;margin-right:4px}
+.pill{font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid #aab;cursor:pointer;background:#f8f8ff;color:#555;transition:all .15s}
+.pill:hover{border-color:#2d6a4f;color:#2d6a4f}
+.pill.act{background:#1a472a;color:#fff;border-color:#1a472a}
+.type-header{background:linear-gradient(135deg,#1a472a,#2d6a4f);color:#fff;padding:14px 1.5rem;margin:0;font-size:1rem;font-weight:700;letter-spacing:.3px}
+.type-header span{font-size:.85rem;font-weight:400;opacity:.85;margin-left:8px}
+.quiz-wrap{padding:1rem 1.5rem}
+.q-card{background:#fff;border-radius:12px;border:1px solid #dde3ef;padding:1rem 1.2rem;margin-bottom:.9rem;transition:border-color .2s,box-shadow .2s}
+.q-card.correct{border-color:#1D9E75;background:#f0fbf6;box-shadow:0 2px 8px rgba(29,158,117,.1)}
+.q-card.wrong{border-color:#E24B4A;background:#fff5f5;box-shadow:0 2px 8px rgba(226,75,74,.1)}
+.q-head{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+.q-num{min-width:32px;height:32px;border-radius:50%;background:#1a472a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.q-card.correct .q-num{background:#1D9E75}
+.q-card.wrong .q-num{background:#E24B4A}
+.q-scenario-label{font-size:11px;color:#888;font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.q-text{font-size:14.5px;color:#1a1a2e;line-height:1.6;padding-top:2px}
+.q-tags{display:flex;gap:5px;margin-left:42px;margin-bottom:8px;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600}
+.tag-type{background:#d1fae5;color:#065F46}
+.opts{display:flex;flex-direction:column;gap:5px;margin-left:42px}
+.opt-btn{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;border-radius:8px;border:1px solid #dde3ef;cursor:pointer;font-size:13.5px;line-height:1.5;color:#1a1a2e;background:#fafbfd;text-align:left;width:100%;font-family:inherit;transition:all .12s}
+.opt-btn:hover:not(:disabled){background:#eef7f2;border-color:#2d6a4f}
+.opt-btn.selected{border-color:#2d6a4f;background:#dcfce7;color:#14532d}
+.opt-btn.reveal-correct{border-color:#1D9E75;background:#d1fae5;color:#065F46;font-weight:600}
+.opt-btn.reveal-wrong{border-color:#E24B4A;background:#fee2e2;color:#991B1B}
+.opt-btn:disabled{cursor:default}
+.opt-key{font-weight:700;min-width:18px;flex-shrink:0}
+.explanation{margin:10px 0 0 42px;font-size:13px;line-height:1.7;color:#374151;padding:10px 14px;background:#f8fafc;border-radius:8px;border-left:4px solid #2d6a4f;display:none;white-space:pre-line}
+.explanation.show{display:block}
+.exp-title{font-weight:700;color:#1a472a;margin-bottom:4px;font-size:13px}
+.result-panel{margin:0 1.5rem 1rem;padding:1rem 1.2rem;background:#fff;border-radius:12px;border:2px solid #1D9E75;display:none;text-align:center}
+.result-panel.show{display:block}
+.result-score{font-size:2rem;font-weight:700;color:#1a472a}
+.result-msg{font-size:1rem;margin-top:4px;color:#374151}
+.score-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.score-part{background:#f8fafc;border-radius:8px;padding:8px;border:1px solid #e5e7eb}
+.score-part-n{font-size:1.1rem;font-weight:700;color:#1a472a}
+.score-part-l{font-size:11px;color:#6b7280;margin-top:1px}
+footer{background:#1a472a;color:#a7c4a7;text-align:center;padding:1rem;font-size:12px;margin-top:1rem}
+@media(max-width:600px){.stats-bar{grid-template-columns:repeat(3,1fr)}.score-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="header">
+  <a class="back-btn" href="index.html">← กลับหน้าหลัก</a>
+  <h1>แบบทดสอบ: IDT2 Clinical Scenario</h1>
+  <p>60 ข้อ — 8 ประเภท | วิเคราะห์สถานการณ์ผู้ป่วย เลือกคำตอบเพื่อดูเฉลยทันที</p>
+</div>
+<div class="stats-bar">
+  <div class="stat"><div class="stat-n" id="s-total">60</div><div class="stat-l">ทั้งหมด</div></div>
+  <div class="stat"><div class="stat-n ans" id="s-ans">0</div><div class="stat-l">ตอบแล้ว</div></div>
+  <div class="stat"><div class="stat-n cor" id="s-cor">0</div><div class="stat-l">ถูก</div></div>
+  <div class="stat"><div class="stat-n wrg" id="s-wrg">0</div><div class="stat-l">ผิด</div></div>
+  <div class="stat"><div class="stat-n" id="s-pct" style="color:#8B5CF6">-</div><div class="stat-l">คะแนน %</div></div>
+</div>
+<div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div></div>
+<div class="controls">
+  <button class="btn success" onclick="revealAll()">เฉลยทั้งหมด</button>
+  <button class="btn" onclick="showWrongOnly()">ดูข้อที่ผิด</button>
+  <button class="btn" onclick="showAll()">แสดงทั้งหมด</button>
+  <button class="btn danger" onclick="resetAll()">รีเซ็ต</button>
+</div>
+<div class="filter-row">
+  <span class="lbl">กรองประเภท:</span>
+  <span class="pill act" onclick="filterType('all',this)">ทั้งหมด</span>
+  <span class="pill" onclick="filterType('โรคร่วม',this)">🏥 โรคร่วม</span>
+  <span class="pill" onclick="filterType('Drug Interaction',this)">⚡ Drug Interaction</span>
+  <span class="pill" onclick="filterType('ข้อห้ามใช้เฉพาะ',this)">🚫 ข้อห้ามใช้เฉพาะ</span>
+  <span class="pill" onclick="filterType('การใช้ยาถูกต้อง',this)">✅ การใช้ยาถูกต้อง</span>
+  <span class="pill" onclick="filterType('เลือกยาที่เหมาะสม',this)">🎯 เลือกยาที่เหมาะสม</span>
+  <span class="pill" onclick="filterType('ADR Recognition',this)">⚠️ ADR Recognition</span>
+  <span class="pill" onclick="filterType('Special Populations',this)">👥 Special Populations</span>
+  <span class="pill" onclick="filterType('Clinical Decision',this)">🧠 Clinical Decision</span>
+</div>
+<div id="result-panel" class="result-panel">
+  <div class="result-score" id="result-score"></div>
+  <div class="result-msg" id="result-msg"></div>
+  <div class="score-grid" id="score-grid"></div>
+</div>
+<div id="quiz-container"></div>
+<footer>IDT2 Clinical Scenario — วิเคราะห์การใช้ยาสามัญประจำบ้าน</footer>
+<script>
+const TYPES={
+  "โรคร่วม":{label:"ประเภท: โรคร่วม — เลือกยาที่ปลอดภัย",sub:"10 ข้อ",icon:"🏥"},
+  "Drug Interaction":{label:"ประเภท: Drug Interaction",sub:"8 ข้อ",icon:"⚡"},
+  "ข้อห้ามใช้เฉพาะ":{label:"ประเภท: ข้อห้ามใช้เฉพาะ",sub:"9 ข้อ",icon:"🚫"},
+  "การใช้ยาถูกต้อง":{label:"ประเภท: การใช้ยาถูกต้อง",sub:"5 ข้อ",icon:"✅"},
+  "เลือกยาที่เหมาะสม":{label:"ประเภท: เลือกยาที่เหมาะสม",sub:"7 ข้อ",icon:"🎯"},
+  "ADR Recognition":{label:"ประเภท: ADR Recognition",sub:"6 ข้อ",icon:"⚠️"},
+  "Special Populations":{label:"ประเภท: Special Populations",sub:"5 ข้อ",icon:"👥"},
+  "Clinical Decision":{label:"ประเภท: Clinical Decision",sub:"10 ข้อ",icon:"🧠"}
+};
+const QUESTIONS=[
+{id:1,type:"โรคร่วม",q:"ผู้ป่วยหญิงตั้งครรภ์ไตรมาสที่ 1 มีอาการคัดจมูก น้ำมูกไหล แพ้อากาศ ควรเลือกยาใด?",opts:["Hydroxyzine","Fexofenadine","Loratadine","Brompheniramine+Phenylephrine"],ans:2,exp:"Loratadine (Pregnancy cat. B) ปลอดภัยที่สุดในสตรีมีครรภ์\n• Hydroxyzine → cat. C และห้ามในไตรมาสแรกโดยเฉพาะ\n• Fexofenadine → cat. C\n• Brompheniramine+Phenylephrine → cat. C\nLoratadine: 10 mg od ปลอดภัยสุดในกลุ่มนี้"},
+{id:2,type:"โรคร่วม",q:"ผู้ป่วยชายมี Benign Prostatic Hyperplasia (BPH) มาขอยาแก้ปวดเกร็งท้อง ยาใดต้องระวังมากที่สุด?",opts:["Paracetamol","Hyoscine-N-Butylbromide","Domperidone","Metoclopramide"],ans:1,exp:"Hyoscine-N-Butylbromide (Buscopan®) มีฤทธิ์ Anticholinergic → Urinary retention รุนแรงขึ้นมากใน BPH\nข้อห้ามใช้ชัดเจน: Urinary retention\nตัวเลือกอื่นไม่มีผลต่อ BPH โดยตรง"},
+{id:3,type:"โรคร่วม",q:"ผู้ป่วยเป็น Bronchial asthma และปวดข้อเข่าเรื้อรัง แพทย์ควรหลีกเลี่ยงยากลุ่มใด?",opts:["Paracetamol","NSAIDs ทุกตัว (รวม Aspirin)","Tramadol","Colchicine"],ans:1,exp:"NSAIDs ทุกตัว มีข้อห้ามใช้ร่วมกัน: Bronchial asthma\nกลไก: ยับยั้ง COX-1 → prostaglandin ลด → leukotriene เพิ่ม → bronchospasm\nทางเลือกที่ปลอดภัย: Paracetamol"},
+{id:4,type:"โรคร่วม",q:"ผู้ป่วยโรคไต (Renal impairment) ต้องการยา Laxative ยาใดต้องระวังเป็นพิเศษ?",opts:["Bisacodyl","Sennoside","Magnesium hydroxide","Lactulose"],ans:2,exp:"Magnesium hydroxide ห้ามใช้ใน Renal impairment เนื่องจาก Mg ถูกดูดซึมบางส่วน → Hypermagnesemia: neuromuscular blockade, cardiac arrest\nBisacodyl และ Sennoside ปลอดภัยกว่า"},
+{id:5,type:"โรคร่วม",q:"ผู้ป่วยหญิงอายุ 65 ปี มี Narrow Angle Glaucoma และปวดท้องแน่นหลังอาหาร ยาใดห้ามใช้?",opts:["Omeprazole","Simethicone","Hyoscine-N-Butylbromide","Famotidine"],ans:2,exp:"Hyoscine-N-Butylbromide ห้ามใช้ใน Narrow angle glaucoma\nฤทธิ์ Anticholinergic → Mydriasis → เพิ่ม Intraocular pressure → Acute angle closure crisis\nยาอื่นในตัวเลือกไม่มีผลต่อ intraocular pressure โดยตรง"},
+{id:6,type:"โรคร่วม",q:"ผู้ป่วยมีประวัติ Peptic ulcer disease ปัจจุบันเป็น Vertigo ต้องการยาแก้เวียนหัว ยาใดห้ามใช้?",opts:["Dimenhydrinate","Cinnarizine","Betahistine mesylate","Flunarizine"],ans:2,exp:"Betahistine mesylate (Merislon®) มีข้อห้ามใช้ชัดเจนใน Peptic ulcer disease\nกลไก: Betahistine เป็น Histamine analog → กระตุ้นการหลั่งกรด → peptic ulcer รุนแรงขึ้น\nทางเลือก: Dimenhydrinate, Cinnarizine หรือ Flunarizine ปลอดภัยกว่า"},
+{id:7,type:"โรคร่วม",q:"ผู้ป่วยโรค Myasthenia gravis ปวดกล้ามเนื้อ ยา Muscle relaxant ตัวใดห้ามใช้โดยเด็ดขาด?",opts:["Paracetamol","Orphenadrine+Paracetamol","Tolperisone","Ibuprofen"],ans:2,exp:"Tolperisone (Biocalm®/Mydocalm®) ห้ามใช้ใน Myasthenia gravis\nTolperisone ออกฤทธิ์ที่ Neuromuscular junction → ลดการหดตัวของกล้ามเนื้อ → Myasthenia gravis แย่ลงอย่างมาก"},
+{id:8,type:"โรคร่วม",q:"ผู้ป่วยโรค Parkinson's disease มีอาการเวียนหัว ยาใดห้ามใช้?",opts:["Dimenhydrinate","Betahistine mesylate","Flunarizine","Paracetamol"],ans:2,exp:"Flunarizine ห้ามใช้ใน Parkinson's disease\nFlunarizine มีฤทธิ์บล็อก Dopamine → EPS รุนแรงขึ้น → Parkinson worse\nCinnarizine ก็ห้ามเช่นกัน"},
+{id:9,type:"โรคร่วม",q:"ผู้ป่วยโรค Pheochromocytoma ต้องการยาแก้เวียนหัว ควรหลีกเลี่ยงยาใด?",opts:["Dimenhydrinate","Cinnarizine","Betahistine mesylate","Flunarizine"],ans:2,exp:"Betahistine mesylate ห้ามใช้ใน Pheochromocytoma\nPheochromocytoma = เนื้องอกต่อมหมวกไตที่หลั่ง catecholamine มาก\nนอกจากนี้ Betahistine ยังห้ามใน Asthma ด้วย"},
+{id:10,type:"โรคร่วม",q:"ผู้ป่วยโรคตับแข็ง (Liver cirrhosis) ปวดกล้ามเนื้อ ยา Muscle relaxant ใดห้ามใช้?",opts:["Tolperisone","Orphenadrine+Paracetamol","Ibuprofen","Naproxen"],ans:1,exp:"Orphenadrine+Paracetamol (Norgesic®) ห้ามใช้ใน Cirrhosis\n1. Paracetamol ถูก metabolize ที่ตับ → NAPQI สะสม → Hepatotoxicity\n2. Orphenadrine ก็ถูก metabolize ที่ตับเช่นกัน\nTolperisone ปลอดภัยกว่า"},
+{id:11,type:"Drug Interaction",q:"ผู้ป่วยได้รับ Dextromethorphan สำหรับแก้ไอ แพทย์สั่ง Fluoxetine (SSRI) เพิ่ม อันตรายที่เกิดขึ้นคือข้อใด?",opts:["ลดฤทธิ์ Dextromethorphan","เพิ่มระดับ Dextromethorphan → Serotonin syndrome + CNS toxicity","ลดฤทธิ์ Fluoxetine","ไม่มีปฏิกิริยา"],ans:1,exp:"Dextromethorphan + SSRI (Fluoxetine, Paroxetine)\n→ SSRIs ยับยั้ง CYP2D6 → ลดการ metabolize Dextromethorphan → ระดับยาในเลือดสูงขึ้น\n→ Serotonin syndrome: agitation, confusion, tachycardia, hyperthermia, tremor"},
+{id:12,type:"Drug Interaction",q:"ผู้ป่วย Migraine ใช้ Ergotamine+Caffeine อยู่ แพทย์จะสั่ง Ritonavir (HIV PI) เพิ่ม ควรทำอย่างไร?",opts:["ใช้ร่วมกันได้ปกติ","ห้ามใช้ร่วม เพราะ Ritonavir เป็น Strong CYP3A4 inhibitor → Ergotamine toxicity","ลดขนาด Ergotamine ลงครึ่งหนึ่ง","เพิ่มขนาด Ergotamine ขึ้น 2 เท่า"],ans:1,exp:"Ergotamine ถูก metabolize โดย CYP3A4\nRitonavir = Strong CYP3A4 inhibitor → ระดับ Ergotamine สูงมาก\n→ Ergotism: peripheral vasoconstriction รุนแรง → ischemia/gangrene\nข้อห้ามใช้ใน Cafergot®: ห้ามให้ร่วมกับยากลุ่ม PI (Strong CYP3A4 inhibitor)"},
+{id:13,type:"Drug Interaction",q:"ผู้ป่วย Gout ได้รับ Colchicine และแพทย์สั่ง Clarithromycin เพิ่ม ผลที่ตามมาคืออะไร?",opts:["ลดฤทธิ์ Colchicine","Colchicine toxicity เพราะ Clarithromycin เป็น CYP3A4 inhibitor","ไม่มีปฏิกิริยา","เพิ่มประสิทธิภาพ Colchicine"],ans:1,exp:"Colchicine ถูก metabolize โดย CYP3A4\nClarithromycin = Strong CYP3A4 inhibitor → เพิ่มระดับ Colchicine ในเลือด\n→ Colchicine toxicity: ท้องเสียรุนแรง, bone marrow suppression, neuromuscular toxicity"},
+{id:14,type:"Drug Interaction",q:"ผู้ป่วยกำลังรับประทาน Fexofenadine ดื่มน้ำส้มคั้นสดพร้อมยาทุกเช้า ปัญหาที่เกิดขึ้นคือข้อใด?",opts:["เพิ่มฤทธิ์ยา","ลดการดูดซึม Fexofenadine ลง 36–47%","ไม่มีผล","เพิ่มความเสี่ยง ADR"],ans:1,exp:"น้ำผลไม้ (Orange/Grapefruit/Apple juice) ลดการดูดซึม Fexofenadine ได้ 36–47%\nกลไก: ยับยั้ง OATP transporter ในลำไส้ → ยาถูกดูดซึมน้อยลง\nคำแนะนำ: รับประทานยาพร้อมน้ำเปล่าเท่านั้น"},
+{id:15,type:"Drug Interaction",q:"ผู้ป่วยรับประทาน Omeprazole และแพทย์สั่งให้เพิ่ม Antacid ควรแนะนำอย่างไร?",opts:["รับประทานพร้อมกันเพื่อเพิ่มฤทธิ์","รับประทานห่างกันอย่างน้อย 2 ชั่วโมง","ห้ามใช้ร่วมกันโดยเด็ดขาด","ไม่มีปฏิกิริยา ใช้พร้อมกันได้"],ans:1,exp:"Omeprazole + Antacid:\nAntacid อาจทำลาย Enteric coating ของ Omeprazole และเปลี่ยน pH → ลดประสิทธิภาพยา\nหากจำเป็น: ให้ Omeprazole ก่อน แล้วรอ 2 ชั่วโมงค่อยรับประทาน Antacid"},
+{id:16,type:"Drug Interaction",q:"ผู้ป่วยรับ Metoclopramide ร่วมกับยาอื่นหลายตัว ข้อใดคือความเสี่ยงหลักที่ต้องตรวจสอบก่อนสั่งยา?",opts:["Metoclopramide ทำให้ยาอื่นดูดซึมได้ดีขึ้นเสมอ","Metoclopramide เกิด Drug Interaction ได้ง่าย ต้องเช็ค DI ก่อนทุกครั้ง","Metoclopramide ไม่มี Drug Interaction","เพิ่มระดับ Digoxin เท่านั้น"],ans:1,exp:"Metoclopramide เกิด Drug Interaction ได้ง่ายมาก:\n• + CNS depressants → sedation เพิ่ม\n• + Anticholinergics → ลดฤทธิ์ Metoclopramide\n• + Digoxin → ลดการดูดซึม Digoxin\n• + Levodopa → ลดฤทธิ์ Levodopa"},
+{id:17,type:"Drug Interaction",q:"ผู้ป่วยรับ Bisacodyl แต่รับประทานร่วมกับ Antacid ทุกเช้า ปัญหาที่เกิดคือข้อใด?",opts:["เพิ่มฤทธิ์ยาระบาย","Antacid ทำลาย Enteric coating → ยาถูกปล่อยในกระเพาะ → ระคายเคือง GI + ไม่ได้ผล","ไม่มีผลใดๆ","ลดการดูดซึม Bisacodyl"],ans:1,exp:"Bisacodyl มี Enteric coating เพื่อให้ยาผ่านกระเพาะไปออกฤทธิ์ที่ลำไส้ใหญ่\nAntacid/นม → เพิ่ม pH ในกระเพาะ → ทำลาย enteric coating → ระคายเคือง gastric mucosa + ฤทธิ์ laxative ลดลง"},
+{id:18,type:"Drug Interaction",q:"ผู้ป่วยได้รับยา Allopurinol และแพทย์ต้องการสั่งยาที่มีผลต่อตับหรือไขกระดูกร่วมด้วย ควรทำอย่างไร?",opts:["สั่งได้ตามปกติ","ห้ามใช้ยาที่มีผลต่อตับหรือไขกระดูกร่วมกับ Allopurinol","ลดขนาด Allopurinol ลง 50%","เพิ่มขนาด Allopurinol ขึ้น"],ans:1,exp:"Allopurinol ห้ามใช้ร่วมกับยาอื่นที่มีผลต่อตับหรือไขกระดูก\nAllopurinol เองมี ADR: Bone marrow suppression, Abnormal LFT, SCAR (SJS/TEN)\nตัวอย่าง: Azathioprine → Azathioprine toxicity (Xanthine oxidase เดียวกัน)"},
+{id:19,type:"ข้อห้ามใช้เฉพาะ",q:"ผู้ป่วยเด็กอายุ 14 ปี มีไข้สูงและปวดศีรษะ ผู้ปกครองขอซื้อ Aspirin ให้ลูก ควรทำอย่างไร?",opts:["จ่าย Aspirin ได้ในขนาดต่ำ","ห้ามจ่าย Aspirin เสี่ยง Reye's syndrome แนะนำ Paracetamol หรือ Ibuprofen แทน","จ่าย Aspirin ร่วมกับ Antacid","จ่าย Aspirin แต่ลดขนาดลง"],ans:1,exp:"Aspirin ห้ามใช้ในเด็ก <16 ปีที่มีไข้ เพราะเพิ่มความเสี่ยง Reye's syndrome\nReye's syndrome: การบวมของสมองและตับรุนแรง อัตราตายสูง\nทางเลือก: Paracetamol (cat. B) หรือ Ibuprofen (>6 เดือน)"},
+{id:20,type:"ข้อห้ามใช้เฉพาะ",q:"ผู้ป่วยเด็กอายุ 2 ปีมีอาการไอ ผู้ปกครองขอซื้อ Dextromethorphan ควรแนะนำอย่างไร?",opts:["จ่ายได้ในขนาดลดลง","ห้ามจ่าย ยานี้ห้ามในเด็กอายุ <4 ปี แนะนำปรึกษาแพทย์","จ่ายได้ในรูปแบบน้ำเชื่อม","จ่ายได้ ไม่มีข้อห้าม"],ans:1,exp:"Dextromethorphan ห้ามใช้ในเด็กอายุ <4 ปี\nความเสี่ยงในเด็กเล็ก: Respiratory depression, hallucination\nคำแนะนำ: ส่งพบแพทย์เพื่อประเมินสาเหตุไอและรับยาที่เหมาะสม"},
+{id:21,type:"ข้อห้ามใช้เฉพาะ",q:"ผู้ป่วยชาย อายุ 16 ปี มาขอซื้อ Tramadol แก้ปวด ควรทำอย่างไร?",opts:["จ่ายได้ในขนาดต่ำ 25 mg","ห้ามจ่าย กฎหมายห้ามขายให้ผู้อายุ <17 ปี","จ่ายได้ถ้าผู้ปกครองมาด้วย","จ่ายได้ไม่เกิน 5 เม็ด"],ans:1,exp:"กฎหมายกำหนดชัดเจน: ห้ามขาย Tramadol ให้ผู้ที่มีอายุต่ำกว่า 17 ปี\nนอกจากนี้ยังจำกัด: ขายได้ไม่เกิน 20 เม็ด/คน/ครั้ง\nTramadol มี Boxed Warning เรื่อง Addiction, Abuse, Respiratory depression"},
+{id:22,type:"ข้อห้ามใช้เฉพาะ",q:"ผู้ป่วยมี Prolactinoma มีอาการคลื่นไส้ ยาใดห้ามใช้?",opts:["Metoclopramide","Ondansetron","Domperidone","Paracetamol"],ans:2,exp:"Domperidone ห้ามใช้ใน Prolactinoma\nกลไก: Domperidone ยับยั้ง Dopamine D2 → Prolactin สูงขึ้น\nใน Prolactinoma ที่มี Prolactin สูงอยู่แล้ว → เนื้องอกโตขึ้น\nMetoclopramide ก็มีผลคล้ายกัน (ระวังทั้งคู่)"},
+{id:23,type:"ข้อห้ามใช้เฉพาะ",q:"ผู้ป่วยสตรีมีครรภ์ต้องการยาแก้ปวด Migraine เฉียบพลัน ยาใดห้ามใช้โดยเด็ดขาด?",opts:["Paracetamol","Flunarizine","Ergotamine+Caffeine (Cafergot®)","Metoclopramide"],ans:2,exp:"Ergotamine+Caffeine (Cafergot®) มี Pregnancy Category X — ห้ามใช้โดยเด็ดขาดในสตรีมีครรภ์\nสาเหตุ: Ergotamine กระตุ้น uterine contraction → การแท้งบุตร/คลอดก่อนกำหนด\nทางเลือก: Paracetamol (cat. B) ปลอดภัย"},
+{id:24,type:"ข้อห้ามใช้เฉพาะ",q:"ผู้ป่วย Paralytic ileus (ลำไส้ไม่บีบตัว) มาขอยาแก้ปวดเกร็งท้อง ยาใดห้ามใช้?",opts:["Paracetamol","Omeprazole","Hyoscine-N-Butylbromide","Simethicone"],ans:2,exp:"Hyoscine-N-Butylbromide ห้ามใช้ใน Paralytic ileus\nกลไก: Anticholinergic ลดการบีบตัวของลำไส้ → Paralytic ileus รุนแรงขึ้น อาจทำให้เกิด Toxic megacolon\nข้อห้ามของ Buscopan® ครบ: Narrow angle glaucoma, Urinary retention, Paralytic ileus, Myasthenia gravis"},
+{id:25,type:"ข้อห้ามใช้เฉพาะ",q:"ทารกแรกเกิดมีอาการคัดจมูก ผู้ปกครองขอยาแก้แพ้ ยาใดห้ามใช้ในทารกแรกเกิด?",opts:["Loratadine","Cetirizine syrup","Chlorpheniramine (CPM)","Fexofenadine"],ans:2,exp:"Chlorpheniramine (CPM) ห้ามใช้ในทารกแรกเกิด\n1st-generation antihistamine มีฤทธิ์กด CNS รุนแรงมากในทารกแรกเกิด → Respiratory depression\nCetirizine เริ่มให้ได้ตั้งแต่อายุ 6 เดือน\nLoratadine เริ่มให้ได้ตั้งแต่อายุ 2 ปี"},
+{id:26,type:"ข้อห้ามใช้เฉพาะ",q:"ผู้ป่วยเด็กอายุ 5 เดือนมีไข้ ผู้ปกครองขอ Ibuprofen ควรแนะนำอย่างไร?",opts:["จ่ายได้ในขนาดต่ำ","ห้ามจ่าย Ibuprofen ห้ามในเด็ก <6 เดือน ให้ใช้ Paracetamol แทน","จ่ายได้ในรูปยาน้ำ","จ่ายได้ถ้าน้ำหนัก >5 kg"],ans:1,exp:"Ibuprofen ห้ามใช้ในเด็กอายุ <6 เดือน เนื่องจากไตยังพัฒนาไม่สมบูรณ์\nนอกจากนี้ Ibuprofen ห้ามใช้ลดไข้ในผู้ป่วยที่สงสัย Dengue\nทางเลือก: Paracetamol ปลอดภัยที่สุด ใช้ได้ตั้งแต่แรกเกิด"},
+{id:27,type:"ข้อห้ามใช้เฉพาะ",q:"ผู้ป่วยโรคไตรับ Colchicine สำหรับ Gout และแพทย์จะสั่ง Itraconazole เพิ่ม ควรระวังอะไร?",opts:["ไม่มีปัญหา ใช้ร่วมได้","ห้ามใช้ร่วม: Itraconazole เป็น CYP3A4 inhibitor → Colchicine toxicity รุนแรงในโรคไต","ลดขนาด Itraconazole","เพิ่มขนาด Colchicine"],ans:1,exp:"สูตรอันตราย: Colchicine + CYP3A4 inhibitor (Itraconazole) + Renal impairment\n1. Renal impairment → Colchicine ขับออกช้า\n2. CYP3A4 inhibitor → Colchicine ถูก metabolize ช้า\n3. ระดับ Colchicine สูงมาก → Toxicity: bone marrow failure, organ damage"},
+{id:28,type:"การใช้ยาถูกต้อง",q:"ผู้ป่วยซื้อ Omeprazole มา รับประทานหลังอาหารทันทีทุกมื้อ และดื่มน้ำนมตามทุกวัน ปัญหาคือข้อใด?",opts:["ถูกต้องแล้ว","ผิด 2 ข้อ: ควรรับประทานก่อนอาหาร 30–60 นาที และห้ามดื่มนมร่วมด้วย","ผิดเฉพาะเวลา","ผิดเฉพาะการดื่มนม"],ans:1,exp:"ผิด 2 ข้อ:\n1. เวลา: Omeprazole ต้องรับประทานก่อนอาหาร 30–60 นาที\n2. ดื่มนม: ห้ามรับประทานพร้อมผลิตภัณฑ์นมหรือ antacid หรือรับประทานห่างกัน 2 ชั่วโมง\nนอกจากนี้: ห้ามบด/เคี้ยวเม็ดยา (มี Enteric-coated pellet)"},
+{id:29,type:"การใช้ยาถูกต้อง",q:"ผู้ป่วยใช้ Salbutamol MDI พ่น 2 ครั้งติดกันในเวลา 10 วินาที แล้วไม่เขย่าก่อนใช้ ข้อผิดพลาดคือข้อใด?",opts:["ถูกต้องแล้ว","ผิด 2 ข้อ: ต้องเขย่าก่อนใช้ทุกครั้ง และต้องรอ ≥1 นาทีระหว่างการพ่น","ผิดเฉพาะการเขย่า","ผิดเฉพาะระยะเวลา"],ans:1,exp:"ผิด 2 ข้อ:\n1. ต้องเขย่า (Shake) ก่อนใช้ทุกครั้ง เพื่อให้ยาและ propellant ผสมกันสม่ำเสมอ\n2. พ่นมากกว่า 1 ครั้ง ต้องรอ ≥1 นาทีก่อนพ่นครั้งถัดไป"},
+{id:30,type:"การใช้ยาถูกต้อง",q:"ผู้ป่วยใช้ยา Simethicone กลืนทั้งเม็ดโดยไม่เคี้ยว อะไรเกิดขึ้น?",opts:["ไม่มีผลแตกต่าง","ประสิทธิภาพลดลง ควรเคี้ยวให้ละเอียดก่อนกลืนเพื่อผลดีสุด","เกิด ADR รุนแรง","ยาออกฤทธิ์เร็วขึ้น"],ans:1,exp:"Simethicone คำแนะนำสำคัญ: เคี้ยวให้ละเอียดก่อนกลืน\nการเคี้ยวทำให้ยากระจายตัว ผสมกับฟองอากาศได้ดีขึ้น → รวมฟองและขับออกได้มีประสิทธิภาพสูงสุด"},
+{id:31,type:"การใช้ยาถูกต้อง",q:"ผู้ป่วยรับ Domperidone รับประทานหลังอาหาร 30 นาที ปัญหาคืออะไร?",opts:["ถูกต้องแล้ว","ผิด ควรรับประทานก่อนอาหาร 15–30 นาที เพื่อให้ยาออกฤทธิ์กระตุ้น GI motility ก่อนอาหาร","ผิด ควรรับประทานพร้อมอาหาร","ผิด ควรรับประทานก่อนนอน"],ans:1,exp:"Domperidone ต้องรับประทานก่อนอาหาร 15–30 นาที\nสาเหตุ: เป็น Prokinetic ต้องการออกฤทธิ์กระตุ้นการเคลื่อนไหวของ GI tract ก่อนที่อาหารเข้ามา\nถ้ารับประทานหลังอาหาร → ยาออกฤทธิ์ช้าเกินไป"},
+{id:32,type:"การใช้ยาถูกต้อง",q:"ผู้ป่วยใช้ Magnesium hydroxide เป็น Antacid แต่กลืนทั้งเม็ดโดยไม่เคี้ยว ข้อใดถูกต้อง?",opts:["ถูกต้องแล้ว ไม่จำเป็นต้องเคี้ยว","ผิด ควรเคี้ยวให้ละเอียดก่อนกลืน เพื่อให้สัมผัสกรดในกระเพาะได้มากขึ้น","ผิด ควรบดเป็นผง","ควรละลายในน้ำก่อนดื่ม"],ans:1,exp:"Magnesium hydroxide เมื่อใช้เป็น Antacid: 'เคี้ยวให้ละเอียดก่อนกลืน'\nการเคี้ยวเพิ่มพื้นที่ผิวสัมผัสระหว่างยากับกรดในกระเพาะ → ลดกรดได้เร็วและดีขึ้น\nห้ามใช้ต่อเนื่อง >2 สัปดาห์ และห้ามในโรคไต"},
+{id:33,type:"เลือกยาที่เหมาะสม",q:"ผู้ป่วยหญิงอายุ 28 ปี มีไข้สูง สงสัย Dengue hemorrhagic fever ควรให้ยาลดไข้ชนิดใด?",opts:["Ibuprofen 400 mg","Aspirin 500 mg","Paracetamol 500 mg","Naproxen 250 mg"],ans:2,exp:"Paracetamol เท่านั้นที่เหมาะสมสำหรับไข้เลือดออก (Dengue)\n• Ibuprofen: ห้ามใช้ลดไข้ใน Dengue (ยับยั้ง platelet → เลือดออกรุนแรง)\n• Aspirin: ห้ามเช่นกัน\n• Naproxen: NSAIDs ทั้งหมดห้ามใน Dengue\nParacetamol ไม่มีผลต่อ platelet → ปลอดภัยสุด"},
+{id:34,type:"เลือกยาที่เหมาะสม",q:"ผู้ป่วยโรค Peptic ulcer เฉียบพลันและมีอาการปวดข้อจาก Gout attack ควรเลือกยาแก้ปวดใด?",opts:["Ibuprofen","Aspirin","Etoricoxib (120 mg od, ≤8 วัน)","Naproxen"],ans:2,exp:"Etoricoxib (Selective COX-2 inhibitor) ดีกว่า NSAIDs ทั่วไปใน Peptic ulcer\nยับยั้งเฉพาะ COX-2 → ผลต่อ GI mucosa น้อยกว่า\nสำหรับ Acute gouty arthritis: Etoricoxib 120 mg od ≤8 วัน เป็น Indication ที่ระบุชัดเจน"},
+{id:35,type:"เลือกยาที่เหมาะสม",q:"ผู้ป่วยสตรีมีครรภ์ 24 สัปดาห์ มีอาการคลื่นไส้อาเจียน ควรเลือกยาใด?",opts:["Domperidone (cat. C)","Metoclopramide (cat. A)","Droperidol","Ondansetron"],ans:1,exp:"Metoclopramide (Pregnancy cat. A) ปลอดภัยที่สุดสำหรับสตรีมีครรภ์\nเป็นยาที่ผ่านการศึกษาดีในมนุษย์และไม่พบความเสี่ยงต่อทารก\nDomperidone (cat. C) — ต้องชั่งน้ำหนัก risk-benefit"},
+{id:36,type:"เลือกยาที่เหมาะสม",q:"ผู้ป่วยชาย 45 ปี เป็น Depression และต้องการยาป้องกัน Migraine ยาใดเหมาะสมที่สุด?",opts:["Ergotamine+Caffeine","Flunarizine","Cinnarizine","Paracetamol"],ans:3,exp:"Flunarizine และ Cinnarizine ห้ามใช้ใน Depression\nทั้งสองตัว ADR: EPS และ Depression อาจแย่ลง\nErgotamine ใช้สำหรับ Acute migraine ไม่ใช่ Prophylaxis\nPaparetamol สำหรับบรรเทาปวดเฉียบพลัน + ปรึกษาแพทย์เฉพาะทาง"},
+{id:37,type:"เลือกยาที่เหมาะสม",q:"ผู้ป่วยชาย 70 ปี ปวดกล้ามเนื้อ ต้องการ Muscle relaxant ยาใดเหมาะสมที่สุด?",opts:["Orphenadrine+Paracetamol 1 tab q6hr","Tolperisone 50 mg tid","Diazepam","Tramadol"],ans:1,exp:"Tolperisone (Pregnancy cat. A) เหมาะสมกว่าสำหรับผู้สูงอายุ\nOrphenadrine+Paracetamol ไม่แนะนำในผู้สูงอายุ ≥60 ปี เพราะ Orphenadrine มีฤทธิ์ Anticholinergic\nTolperisone: ADR เบากว่า ไม่มีฤทธิ์ Anticholinergic"},
+{id:38,type:"เลือกยาที่เหมาะสม",q:"ผู้ป่วยเด็กอายุ 8 ปี ท้องผูก ควรแนะนำขนาดยา Sennoside เท่าใด?",opts:["2–4 เม็ด hs","1–2 เม็ด hs","0.5 เม็ด hs","4–6 เม็ด hs"],ans:1,exp:"Sennoside ขนาดตามอายุ:\n• 6–12 ปี: 1–2 เม็ด hs\n• >12 ปี: 2–4 เม็ด hs\nผู้ป่วยอายุ 8 ปี → อยู่ในช่วง 6–12 ปี → 1–2 เม็ด hs"},
+{id:39,type:"เลือกยาที่เหมาะสม",q:"ผู้ป่วยต้องการยา Mucolytic แต่มีประวัติแพ้ Bromhexine ยาใดสามารถใช้ได้?",opts:["Ambroxol","Bromhexine เองในขนาดต่ำ","Carbocisteine หรือ Acetylcysteine","ทั้ง Ambroxol และ Bromhexine ห้ามใช้"],ans:2,exp:"Bromhexine และ Ambroxol มี Cross-sensitivity กัน\n→ ถ้าแพ้ Bromhexine ห้ามใช้ Ambroxol ด้วย\nยาที่ใช้ได้: Carbocisteine (cat. B) หรือ Acetylcysteine (NAC, cat. B)\nทั้งสองตัวเป็น Mucolytic กลไกต่างจาก Bromhexine/Ambroxol → ไม่มี Cross-sensitivity"},
+{id:40,type:"ADR Recognition",q:"ผู้ป่วยรับ Metoclopramide มา 1 สัปดาห์ เกิดอาการกล้ามเนื้อกระตุก คอแข็ง ตาเหลือกขึ้น อาการนี้คือ ADR ใด?",opts:["Tardive dyskinesia","Acute dystonic reaction (EPS)","Serotonin syndrome","Neuroleptic malignant syndrome"],ans:1,exp:"Acute dystonic reaction เป็น ADR ที่พบใน Metoclopramide (Dopamine antagonist)\nอาการ: กล้ามเนื้อกระตุก, คอแข็ง (torticollis), ตาเหลือก (oculogyric crisis)\nมักเกิดในช่วงแรกของการรักษา\nTardive dyskinesia เกิดหลังใช้ระยะยาว (เดือน–ปี) และกลับไม่ได้\nการรักษา: Diphenhydramine IV หรือ Benztropine"},
+{id:41,type:"ADR Recognition",q:"ผู้ป่วยใช้ Allopurinol มา 3 สัปดาห์ เกิดผื่นแดงตุ่มน้ำใสทั่วร่างกาย เยื่อเมือกอักเสบ อาการนี้คือ ADR ใด?",opts:["Mild drug rash","SJS/TEN (SCAR — Severe Cutaneous Adverse Reactions)","Contact dermatitis","Urticaria ธรรมดา"],ans:1,exp:"Stevens-Johnson Syndrome (SJS) หรือ Toxic Epidermal Necrolysis (TEN) เป็น SCAR\nADR รุนแรงที่สุดของ Allopurinol: SJS/TEN อาจถึงแก่ชีวิต\nความเสี่ยงสูงใน Asian → ต้องตรวจยีน HLA-B*5801 ก่อนใช้\nต้องหยุดยาทันทีและส่งพบแพทย์ฉุกเฉิน"},
+{id:42,type:"ADR Recognition",q:"ผู้ป่วยที่ใช้ Hydroxyzine เป็นเวลานาน เกิดปัญหาอะไรที่ต้องตรวจ ECG?",opts:["Bradycardia","QT Prolongation → เสี่ยง Torsades de pointes","Atrial fibrillation","Heart block"],ans:1,exp:"Hydroxyzine ห้ามใน QT prolongation เพราะตัวยาเองก็ยืด QT interval\n→ เสี่ยง Torsades de pointes → Ventricular fibrillation → อันตรายถึงชีวิต\nต้องตรวจ ECG ก่อนใช้และระหว่างใช้ในผู้ป่วยที่มีความเสี่ยง"},
+{id:43,type:"ADR Recognition",q:"ผู้ป่วยที่ใช้ Domperidone มาระยะหนึ่ง มีน้ำนมไหลทั้งที่ไม่ได้ตั้งครรภ์ อาการนี้คือ ADR ใด?",opts:["Hyperprolactinemia → Galactorrhea","Withdrawal symptom","Normal side effect ไม่ต้องสนใจ","Allergic reaction"],ans:0,exp:"Domperidone ยับยั้ง Dopamine D2 → Prolactin ระดับสูงขึ้น (Hyperprolactinemia)\n→ Galactorrhea (น้ำนมไหลในสตรีที่ไม่ตั้งครรภ์)\nหากรุนแรง: ควรหยุดยาและปรึกษาแพทย์\nหมายเหตุ: ฤทธิ์นี้ถูกนำไปใช้เป็น Off-label สำหรับเพิ่มการผลิตน้ำนม"},
+{id:44,type:"ADR Recognition",q:"ผู้ป่วยที่ใช้ Salbutamol ขนาดสูงบ่อยครั้ง เกิดอาการมือสั่น ใจสั่น นอนไม่หลับ ADR นี้เกิดจากกลไกใด?",opts:["Anticholinergic effects","Beta-2 adrenergic stimulation ที่หัวใจและกล้ามเนื้อโครงร่าง","Histamine release","Dopamine antagonism"],ans:1,exp:"Salbutamol เป็น Selective β2-agonist แต่ในขนาดสูง → กระตุ้น β1 (หัวใจ) ได้บ้าง\nADR จาก β-stimulation:\n• Tachycardia, arrhythmias (β1)\n• Tremors (β2 ที่กล้ามเนื้อโครงร่าง)\n• Anxiety, insomnia (CNS)"},
+{id:45,type:"ADR Recognition",q:"ผู้ป่วยที่รับ PPI (Omeprazole) เป็นเวลา 3 ปี มาตรวจพบ Vitamin B12 ต่ำ เกิดจากกลไกใด?",opts:["Omeprazole จับกับ B12 โดยตรง","กรดในกระเพาะจำเป็นสำหรับแยก B12 จากโปรตีนอาหาร PPI ลดกรด → ดูดซึม B12 ลด","Omeprazole เพิ่มการขับ B12 ทางไต","ไม่มีความสัมพันธ์"],ans:1,exp:"กลไก Vitamin B12 deficiency จาก PPI:\n1. B12 ในอาหารจับกับโปรตีน\n2. กรดในกระเพาะ (HCl) ช่วยแยก B12 ออกจากโปรตีน\n3. PPI ลดการหลั่งกรด → B12 ไม่ถูกแยกออก → ดูดซึมน้อยลง\n4. ใช้นานปี → B12 สะสมหมด → Deficiency"},
+{id:46,type:"Special Populations",q:"เรียงลำดับ Pregnancy category จากปลอดภัยที่สุดไปอันตรายที่สุด: Tramadol, Salbutamol, Ergotamine, Paracetamol",opts:["Ergotamine (X) > Tramadol (C) > Paracetamol (B) > Salbutamol (A)","Salbutamol (A) > Paracetamol (B) > Tramadol (C) > Ergotamine (X)","Paracetamol (B) > Salbutamol (A) > Tramadol (C) > Ergotamine (X)","Tramadol (C) > Salbutamol (A) > Paracetamol (B) > Ergotamine (X)"],ans:1,exp:"Pregnancy categories:\n• A = ปลอดภัยสุด (มีหลักฐานในมนุษย์)\n• B = ค่อนข้างปลอดภัย\n• C = ระวัง\n• X = ห้ามโดยเด็ดขาด\nเรียงจากปลอดภัย → อันตราย:\nSalbutamol (A) > Paracetamol (B) > Tramadol (C) > Ergotamine (X)"},
+{id:47,type:"Special Populations",q:"ผู้ป่วยสตรีให้นมบุตรต้องการยา Mucolytic ยาใดห้ามใช้?",opts:["Carbocisteine","Acetylcysteine","Bromhexine และ Ambroxol","Guaifenesin"],ans:2,exp:"Bromhexine และ Ambroxol ห้ามใช้ในสตรีให้นมบุตร\nทางเลือก:\n• Carbocisteine (cat. B) — ปลอดภัยกว่า\n• Acetylcysteine (cat. B) — ปลอดภัยกว่า\n• Guaifenesin (cat. C) — ควรปรึกษาแพทย์ก่อน"},
+{id:48,type:"Special Populations",q:"ผู้ป่วยผู้สูงอายุ 75 ปี มี BPH, Glaucoma, และ Constipation เรื้อรัง ยาใดอันตรายที่สุดในผู้ป่วยรายนี้?",opts:["Sennoside","Bisacodyl","Hyoscine-N-Butylbromide","Magnesium hydroxide"],ans:2,exp:"Hyoscine-N-Butylbromide (Buscopan®) อันตรายมากในผู้ป่วยรายนี้เพราะ:\n1. BPH → Anticholinergic → Urinary retention (ข้อห้าม)\n2. Glaucoma → Anticholinergic → Mydriasis → เพิ่ม IOP (ข้อห้าม)\n3. Constipation → Anticholinergic → ท้องผูกแย่ลง\nผู้สูงอายุมีความไวต่อ Anticholinergic effects มากกว่าคนทั่วไป"},
+{id:49,type:"Special Populations",q:"ผู้ป่วยเด็กอายุ 10 ปีเป็น Asthma แพทย์จ่าย Terbutaline สำหรับ Bronchospasm แพทย์จ่ายยาถูกต้องหรือไม่?",opts:["ถูกต้อง Terbutaline ใช้ได้ในเด็กทุกวัย","ผิด Terbutaline ห้ามในเด็ก <12 ปี ควรใช้ Salbutamol แทน","ถูกต้อง แต่ต้องลดขนาดยา","ผิด ควรใช้ Dextromethorphan แทน"],ans:1,exp:"Terbutaline ห้ามใช้ในเด็กอายุ <12 ปี\nสำหรับ Bronchospasm ในเด็ก: ใช้ Salbutamol แทน\nSalbutamol MDI: 2 puffs q4–6hr prn\nTerbutaline: เริ่มใช้ได้เมื่ออายุ ≥12 ปีเท่านั้น"},
+{id:50,type:"Special Populations",q:"ผู้ป่วยโรคซึมเศร้า (Depression) ต้องการยาแก้ Motion sickness ก่อนเดินทาง ยาใดปลอดภัยที่สุด?",opts:["Cinnarizine","Flunarizine","Dimenhydrinate","Betahistine mesylate"],ans:2,exp:"Cinnarizine และ Flunarizine ห้ามใช้ใน Depression (เพิ่ม EPS, อาจทำให้ Depression รุนแรงขึ้น)\nBetahistine ใช้สำหรับ Vertigo ไม่ใช่ Motion sickness\nDimenhydrinate (Dramamine®): 1–2 เม็ด 30 นาทีก่อนเดินทาง\nPregnancy cat. B ไม่มีข้อห้ามใน Depression"},
+{id:51,type:"Clinical Decision",q:"ผู้ป่วย Gout รักษามา 1 ปีด้วย Allopurinol ยา Uric acid ยังไม่ถึงเป้า แพทย์ต้องการเพิ่มขนาดยา ขั้นตอนที่ถูกต้องคือข้อใด?",opts:["เพิ่มยาจาก 100 mg เป็น 600 mg ทันที","ค่อยๆ เพิ่มขนาดยาทุก 1–2 สัปดาห์จนได้ผลที่ต้องการ (max 300 mg od)","เปลี่ยนเป็น Colchicine แทน","หยุดยา 2 สัปดาห์แล้วค่อยเริ่มใหม่ในขนาดสูง"],ans:1,exp:"Allopurinol: ควรเริ่มด้วย 100 mg od แล้วค่อยๆ เพิ่มทุก 1–2 สัปดาห์\nเหตุผล:\n1. ลดความเสี่ยง Acute gout attack จากการเปลี่ยนแปลง Uric acid อย่างรวดเร็ว\n2. ลดความเสี่ยง ADR รุนแรง (SCAR)\nในช่วงเริ่มต้นควรให้ NSAIDs หรือ Colchicine ป้องกัน Acute gout attack"},
+{id:52,type:"Clinical Decision",q:"ผู้ป่วยมีประวัติดื่มแอลกอฮอล์หนักและเคยเป็น Hepatitis จะสั่ง Orphenadrine+Paracetamol ได้หรือไม่?",opts:["สั่งได้ในขนาดต่ำ","สั่งไม่ได้ เพราะห้ามใน Cirrhosis และ Paracetamol ใน Hepatic impairment อันตราย","สั่งได้ถ้าตรวจ LFT ปกติ","สั่งได้ แต่ต้องงดแอลกอฮอล์"],ans:1,exp:"Orphenadrine+Paracetamol (Norgesic®) ห้ามใน Cirrhosis\n1. Paracetamol → metabolize ที่ตับ ใน Hepatic impairment → NAPQI สะสม → Hepatotoxicity รุนแรง\n2. Orphenadrine → ก็ถูก metabolize ที่ตับเช่นกัน\nทางเลือก: Tolperisone ซึ่งปลอดภัยกว่า"},
+{id:53,type:"Clinical Decision",q:"ผู้ป่วย Infectious diarrhea จาก Shigella มาขอยา Loperamide หยุดท้องเสีย ควรทำอย่างไร?",opts:["จ่าย Loperamide 4 mg เริ่มต้น","ห้ามจ่าย Loperamide → แนะนำ Antibiotic + ORS แทน","จ่าย Loperamide ร่วมกับ Antibiotic ได้","จ่าย Loperamide ลดขนาดลงครึ่งหนึ่ง"],ans:1,exp:"Shigella เป็น Enteroinvasive pathogen → ห้ามใช้ Loperamide\n• Loperamide กดการเคลื่อนไหวลำไส้ → เชื้อและ toxin สะสมนานขึ้น\n→ Bacteremia, Toxic megacolon, HUS\nการรักษาที่ถูกต้อง: Antibiotic + ORS"},
+{id:54,type:"Clinical Decision",q:"ผู้ป่วยใช้ Sennoside มา 6 เดือนต่อเนื่อง บ่นว่าต้องใช้ขนาดสูงขึ้นเรื่อยๆ จึงจะได้ผล อธิบายปรากฏการณ์นี้",opts:["ยาหมดอายุจึงไม่ได้ผล","Drug tolerance จาก Stimulant laxative ที่ใช้ต่อเนื่องนาน","ผู้ป่วยรับประทานยาผิดวิธี","ปฏิกิริยากับยาอื่น"],ans:1,exp:"Drug tolerance จาก Sennoside (Stimulant laxative)\nเอกสารระบุชัด: 'อาจเกิดภาวะ Drug tolerance ได้ถ้ามีการใช้ติดต่อกันเป็นระยะเวลานาน'\nวิธีแก้: หยุดยา → ปรับพฤติกรรม (อาหารกากใยสูง ดื่มน้ำมาก ออกกำลังกาย) หรือเปลี่ยนชนิด laxative"},
+{id:55,type:"Clinical Decision",q:"ผู้ป่วยใช้ Betahistine mesylate แต่ตรวจพบว่าเป็น Asthma ด้วย ควรทำอย่างไร?",opts:["เพิ่มขนาด Betahistine","หยุด Betahistine ทันที เพราะห้ามใน Asthma จากนั้นเลือกยา Antivertigo ชนิดอื่น","เพิ่ม Corticosteroid Inhaler","ใช้ Betahistine ต่อในขนาดต่ำ"],ans:1,exp:"Betahistine mesylate ห้ามใช้ใน Asthma\nกลไก: Betahistine เป็น Histamine analog → อาจกระตุ้น H1 receptor ในหลอดลม → Bronchospasm\nต้องหยุดยาทันที\nทางเลือก: Dimenhydrinate (cat. B) — ระวังง่วง"},
+{id:56,type:"Clinical Decision",q:"ผู้ป่วยรับยา Ergotamine+Caffeine เกิน 10 เม็ด/สัปดาห์ต่อเนื่องมา 2 เดือน มีอาการปลายมือเย็นชา ผิวซีด ปัญหาคืออะไร?",opts:["Anemia จาก Caffeine","Ergotism จากการใช้ Ergotamine เกินขนาด → Peripheral vasoconstriction","Allergic reaction","Medication overuse headache เท่านั้น"],ans:1,exp:"Ergotism = ภาวะแทรกซ้อนจาก Ergotamine overdose\nErgotamine มีขนาดสูงสุด: 6 เม็ด/วัน และ 10 เม็ด/สัปดาห์\nการใช้เกิน → Ergotism: Peripheral vasoconstriction รุนแรง → ischemia → gangrene\nต้องหยุดยาทันทีและส่งพบแพทย์ฉุกเฉิน"},
+{id:57,type:"Clinical Decision",q:"ผู้ป่วยต้องการยาลดกรดแต่มีประวัติโรคไต คุณจะแนะนำอย่างไร?",opts:["Aluminium+Magnesium hydroxide — ปลอดภัย ไม่มีข้อจำกัด","ห้ามใช้ Magnesium hydroxide แนะนำ Famotidine หรือ Omeprazole แทน","Magnesium hydroxide — ปลอดภัยในโรคไต","Simethicone — ใช้แทน Antacid ได้"],ans:1,exp:"ผู้ป่วยโรคไต:\n• Magnesium hydroxide ห้ามใช้ → Hypermagnesemia\n• Aluminium+Magnesium hydroxide ห้ามใช้ → มี Mg อยู่ด้วย\nทางเลือก: Famotidine (H2RA) หรือ Omeprazole (PPI)\nSimethicone เป็น Anti-flatulent ไม่ใช่ Antacid"},
+{id:58,type:"Clinical Decision",q:"ผู้ป่วยต้องการยาป้องกัน Migraine แต่กังวลเรื่องน้ำหนักเพิ่ม ยาใดมี ADR เพิ่มน้ำหนักสูง?",opts:["Paracetamol","Ergotamine+Caffeine","Flunarizine (เพิ่ม appetite + น้ำหนัก)","Aspirin"],ans:2,exp:"Flunarizine มี ADR ที่ระบุชัดเจน: 'increased appetite' → น้ำหนักเพิ่ม\nADR อื่น: EPS, Drowsiness, Depression\nข้อห้าม: Pregnancy (cat. D), Depression, Parkinson's disease\nหากกังวลเรื่องน้ำหนัก ควรปรึกษาแพทย์เพื่อพิจารณา Migraine prophylaxis ชนิดอื่น"},
+{id:59,type:"Clinical Decision",q:"ผู้ป่วยที่ใช้ Colchicine สำหรับ Gout prophylaxis มา 3 เดือน ตรวจพบ Vitamin B12 ต่ำ เกี่ยวกันหรือไม่?",opts:["ไม่เกี่ยวกัน Colchicine ไม่มีผลต่อ B12","เกี่ยวข้อง Colchicine อาจลดการดูดซึม Vitamin B12","Colchicine เพิ่มการขับ B12","เกี่ยวกับ Gout เอง ไม่ใช่ยา"],ans:1,exp:"Colchicine อาจลดการดูดซึม Vitamin B12\nกลไก: Colchicine ยับยั้ง Ileal mucosal function → ลดการดูดซึม B12 ที่ Ileum\nผู้ป่วยที่ใช้ Colchicine ระยะยาว: ควรติดตาม B12 และพิจารณาเสริม B12"},
+{id:60,type:"Clinical Decision",q:"ผู้ป่วยสตรีอายุ 35 ปี ให้นมบุตร ต้องการเพิ่มปริมาณน้ำนม แพทย์พิจารณา Domperidone Off-label ขนาดที่ใช้คือเท่าใด?",opts:["10 mg od — ระวัง EPS","2 เม็ด (20 mg) 4 ครั้ง/วัน (qid) — ระวัง QT prolongation และ Cardiac ADR","5 mg bid — ระวัง Tardive dyskinesia","30 mg od — ระวัง Prolactinoma"],ans:1,exp:"Domperidone Off-label สำหรับเพิ่มน้ำนม (Galactagogue):\nขนาด: 2 เม็ด (20 mg) 4 ครั้ง/วัน (qid)\nกลไก: ยับยั้ง Dopamine D2 → Prolactin ↑ → กระตุ้นผลิตน้ำนม\nข้อควรระวัง:\n• QT prolongation\n• Cardiac ADR: arrhythmia\n• ห้ามใน Prolactinoma\nจึงต้องตรวจ ECG ก่อน"}
+];
+
+let answers={};let revealed=new Set();let currentFilter='all';
+
+function renderQuiz(){
+  const container=document.getElementById('quiz-container');
+  container.innerHTML='';
+  const typeOrder=Object.keys(TYPES);
+  typeOrder.forEach(typeId=>{
+    const questions=QUESTIONS.filter(q=>{
+      if(currentFilter!=='all'&&q.type!==currentFilter)return false;
+      return q.type===typeId;
+    });
+    if(questions.length===0)return;
+    const typeInfo=TYPES[typeId];
+    const header=document.createElement('div');
+    header.className='type-header';
+    header.innerHTML=`${typeInfo.icon} ${typeInfo.label}<span>${typeInfo.sub}</span>`;
+    container.appendChild(header);
+    const wrap=document.createElement('div');
+    wrap.className='quiz-wrap';
+    questions.forEach(q=>{
+      const card=document.createElement('div');
+      card.className='q-card';
+      card.id='card-'+q.id;
+      const ua=answers[q.id];
+      const isRev=revealed.has(q.id);
+      if(isRev&&ua!==undefined){card.classList.add(ua===q.ans?'correct':'wrong');}
+      card.innerHTML=`
+        <div class="q-head"><div class="q-num" id="qnum-${q.id}">${q.id}</div>
+          <div><div class="q-scenario-label">🏥 สถานการณ์</div><div class="q-text">${q.q}</div></div></div>
+        <div class="q-tags"><span class="tag tag-type">${TYPES[q.type].icon} ${q.type}</span></div>
+        <div class="opts" id="opts-${q.id}"></div>
+        <div class="explanation" id="exp-${q.id}"><div class="exp-title">💡 วิเคราะห์คำตอบ</div>${q.exp}</div>`;
+      wrap.appendChild(card);
+      const optsDiv=card.querySelector('#opts-'+q.id);
+      ['A','B','C','D'].forEach((k,j)=>{
+        const btn=document.createElement('button');
+        btn.className='opt-btn';
+        if(isRev){
+          if(j===q.ans)btn.classList.add('reveal-correct');
+          else if(ua===j)btn.classList.add('reveal-wrong');
+          btn.disabled=true;
+        }else if(ua===j){btn.classList.add('selected');}
+        btn.innerHTML=`<span class="opt-key">${k}.</span><span>${q.opts[j]}</span>`;
+        if(!isRev){btn.addEventListener('click',()=>pickAnswer(q.id,j));}
+        optsDiv.appendChild(btn);
+      });
+      if(isRev){card.querySelector('#exp-'+q.id).classList.add('show');}
+    });
+    container.appendChild(wrap);
+  });
+  updateStats();
+}
+
+function pickAnswer(qid,opt){
+  answers[qid]=opt;revealed.add(qid);
+  const q=QUESTIONS.find(x=>x.id===qid);
+  const card=document.getElementById('card-'+qid);
+  card.classList.remove('correct','wrong');
+  card.classList.add(opt===q.ans?'correct':'wrong');
+  const optsDiv=card.querySelector('#opts-'+qid);
+  Array.from(optsDiv.children).forEach((btn,j)=>{
+    btn.classList.remove('selected','reveal-correct','reveal-wrong');
+    if(j===q.ans)btn.classList.add('reveal-correct');
+    else if(j===opt)btn.classList.add('reveal-wrong');
+    btn.disabled=true;
+  });
+  document.getElementById('qnum-'+qid).style.background=opt===q.ans?'#1D9E75':'#E24B4A';
+  card.querySelector('#exp-'+qid).classList.add('show');
+  updateStats();
+}
+
+function revealAll(){
+  QUESTIONS.forEach(q=>{if(answers[q.id]===undefined)answers[q.id]=-1;revealed.add(q.id);});
+  renderQuiz();showResult();
+}
+
+function showResult(){
+  const total=QUESTIONS.length;
+  const correct=QUESTIONS.filter(q=>revealed.has(q.id)&&answers[q.id]===q.ans).length;
+  const pct=Math.round(correct/total*100);
+  document.getElementById('result-score').textContent=correct+' / '+total;
+  const msg=pct>=80?'🎉 ยอดเยี่ยม! วิเคราะห์ได้แม่นมาก':pct>=60?'👍 ผ่านเกณฑ์ ทบทวนส่วนที่ผิด':'📚 ควรทบทวนเนื้อหาอีกครั้ง';
+  document.getElementById('result-msg').innerHTML=msg+' ('+pct+'%)';
+  const typeOrder=Object.keys(TYPES);
+  const grid=document.getElementById('score-grid');
+  grid.innerHTML=typeOrder.slice(0,8).map(t=>{
+    const qs=QUESTIONS.filter(q=>q.type===t);
+    const cor=qs.filter(q=>revealed.has(q.id)&&answers[q.id]===q.ans).length;
+    const tot=qs.length;if(!tot)return'';
+    const pp=Math.round(cor/tot*100);
+    const col=pp>=80?'#1D9E75':pp>=60?'#F59E0B':'#E24B4A';
+    return`<div class="score-part"><div class="score-part-n" style="color:${col}">${cor}/${tot}</div><div class="score-part-l">${TYPES[t].icon} ${t}</div></div>`;
+  }).join('');
+  document.getElementById('result-panel').classList.add('show');
+  document.getElementById('result-panel').scrollIntoView({behavior:'smooth'});
+}
+
+function showWrongOnly(){
+  const wrongIds=QUESTIONS.filter(q=>revealed.has(q.id)&&answers[q.id]!==q.ans).map(q=>q.id);
+  if(!wrongIds.length){alert('ไม่มีข้อที่ตอบผิด! 🎉');return;}
+  document.querySelectorAll('.q-card').forEach(card=>{
+    const id=parseInt(card.id.replace('card-',''));
+    card.style.display=wrongIds.includes(id)?'':'none';
+  });
+}
+
+function showAll(){document.querySelectorAll('.q-card,.type-header,.quiz-wrap').forEach(el=>el.style.display='');}
+
+function resetAll(){
+  if(!confirm('รีเซ็ตทั้งหมด? คำตอบทั้งหมดจะหายไป'))return;
+  answers={};revealed=new Set();currentFilter='all';
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('act'));
+  document.querySelector('.pill').classList.add('act');
+  document.getElementById('result-panel').classList.remove('show');
+  renderQuiz();
+}
+
+function filterType(type,el){
+  currentFilter=type;
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('act'));
+  el.classList.add('act');showAll();renderQuiz();
+}
+
+function updateStats(){
+  const total=QUESTIONS.length;
+  const ans=QUESTIONS.filter(q=>revealed.has(q.id)).length;
+  const cor=QUESTIONS.filter(q=>revealed.has(q.id)&&answers[q.id]===q.ans).length;
+  const wrg=ans-cor;
+  const pct=ans>0?Math.round(cor/ans*100):'-';
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-ans').textContent=ans;
+  document.getElementById('s-cor').textContent=cor;
+  document.getElementById('s-wrg').textContent=wrg;
+  document.getElementById('s-pct').textContent=pct==='-'?'-':pct+'%';
+  document.getElementById('prog').style.width=Math.round(ans/total*100)+'%';
+  saveProgress('IDT2_CL','IDT2 — Clinical Scenario','🏥',ans,typeof pct==='number'?cor:0,total);
+}
+
+function saveProgress(quizId,quizName,quizIcon,answered,correct,total){
+  try{
+    const HISTORY_KEY='pharma_quiz_history';
+    const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');
+    if(answered===0)return;
+    const pct=total>0?Math.round(correct/total*100):0;
+    const entry={quizId,quizName,quizIcon,date:new Date().toISOString(),answered,correct,total,pct};
+    const filtered=h.filter(x=>x.quizId!==quizId);
+    const sameQuiz=h.filter(x=>x.quizId===quizId).slice(0,2);
+    const newH=[entry,...sameQuiz,...filtered];
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(newH.slice(0,12)));
+  }catch(e){}
+}
+
+renderQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ศูนย์รวม Quiz เภสัชวิทยา</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0f1f3d;--navy2:#1a3460;--teal:#0e9f8e;--gold:#f5c842;
+  --bg:#f0f4f8;--card:#ffffff;--text:#1a2a3a;--sub:#5a7080;
+  --green:#1D9E75;--red:#E24B4A;--amber:#F59E0B;
+}
+body{font-family:'Sarabun','TH Sarabun New',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,#1e4d7a 100%);color:#fff;padding:2rem 2rem 1.8rem;text-align:center;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(14,159,142,0.18) 0%,transparent 70%);pointer-events:none}
+.header-icon{font-size:2.8rem;margin-bottom:0.4rem;display:block;filter:drop-shadow(0 2px 8px rgba(245,200,66,0.4))}
+.header h1{font-size:1.7rem;font-weight:800;letter-spacing:.5px;margin-bottom:4px}
+.header h1 span{color:var(--gold)}
+.header p{font-size:.9rem;opacity:.8;font-weight:300}
+.header-badge{display:inline-block;background:rgba(245,200,66,0.18);border:1px solid rgba(245,200,66,0.4);color:var(--gold);font-size:.72rem;font-weight:600;padding:3px 12px;border-radius:20px;margin-top:8px;letter-spacing:.8px;text-transform:uppercase}
+
+/* MAIN */
+.main{max-width:860px;margin:0 auto;padding:1.8rem 1.2rem 3rem}
+
+/* SECTION LABEL */
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--sub);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:#dde4ec}
+
+/* ── HISTORY PANEL ── */
+.history-panel{background:#fff;border-radius:16px;border:1.5px solid #dde4ec;padding:1.2rem 1.4rem;margin-bottom:2rem}
+.history-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.history-title{font-size:.95rem;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:8px}
+.history-title span{font-size:1.1rem}
+.btn-clear-history{font-size:.72rem;padding:4px 12px;border-radius:20px;border:1px solid #dde4ec;background:#f8fafc;color:var(--sub);cursor:pointer;font-family:inherit;transition:all .15s}
+.btn-clear-history:hover{border-color:var(--red);color:var(--red)}
+.history-empty{text-align:center;padding:1.2rem 0;color:#94a3b8;font-size:.85rem}
+.history-empty span{font-size:1.8rem;display:block;margin-bottom:6px}
+
+/* history row */
+.hist-row{display:flex;align-items:center;gap:12px;padding:.7rem .8rem;border-radius:10px;background:#f8fafc;border:1px solid #eef0f5;margin-bottom:.5rem;cursor:pointer;transition:all .15s;text-decoration:none;color:inherit}
+.hist-row:hover{background:#eef3fb;border-color:#c7d8f0;transform:translateX(3px)}
+.hist-row:last-child{margin-bottom:0}
+.hist-icon{font-size:1.4rem;flex-shrink:0}
+.hist-body{flex:1;min-width:0}
+.hist-name{font-size:.88rem;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-meta{font-size:.76rem;color:var(--sub);margin-top:2px}
+.hist-progress{margin-left:auto;text-align:right;flex-shrink:0}
+.hist-pct{font-size:1rem;font-weight:800;line-height:1}
+.hist-pct-label{font-size:.68rem;color:var(--sub);margin-top:1px}
+.hist-bar-wrap{width:70px;height:5px;background:#e2e8f0;border-radius:3px;overflow:hidden;margin-top:4px;margin-left:auto}
+.hist-bar-fill{height:100%;border-radius:3px;transition:width .4s}
+.hist-badge-new{font-size:.65rem;font-weight:700;background:#dbeafe;color:#1e40af;padding:2px 7px;border-radius:10px;margin-left:6px}
+
+/* QUIZ CARDS */
+.quiz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem;margin-bottom:2.5rem}
+.quiz-card{background:var(--card);border-radius:16px;border:1.5px solid #dde4ec;padding:1.4rem 1.3rem 2.4rem;text-decoration:none;color:var(--text);display:block;transition:all .2s ease;position:relative;overflow:hidden;cursor:pointer}
+.quiz-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:16px 16px 0 0}
+.quiz-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(15,31,61,0.12);border-color:transparent}
+.card-blue::before{background:linear-gradient(90deg,#1F3864,#2E86C1)}.card-blue:hover{box-shadow:0 10px 30px rgba(31,56,100,0.15)}
+.card-teal::before{background:linear-gradient(90deg,#0e9f8e,#0cc9b5)}.card-teal:hover{box-shadow:0 10px 30px rgba(14,159,142,0.15)}
+.card-purple::before{background:linear-gradient(90deg,#6C3483,#9B59B6)}.card-purple:hover{box-shadow:0 10px 30px rgba(108,52,131,0.15)}
+.card-orange::before{background:linear-gradient(90deg,#c0392b,#e74c3c)}.card-orange:hover{box-shadow:0 10px 30px rgba(192,57,43,0.15)}
+.card-green::before{background:linear-gradient(90deg,#1a6b3a,#27ae60)}.card-green:hover{box-shadow:0 10px 30px rgba(26,107,58,0.15)}
+.card-icon{font-size:2rem;margin-bottom:.8rem;display:block}
+.card-title{font-size:1.02rem;font-weight:700;margin-bottom:4px;line-height:1.3}
+.card-subtitle{font-size:.82rem;color:var(--sub);margin-bottom:10px;line-height:1.5}
+.card-meta{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:20px}
+.badge-blue{background:#EEF4FF;color:#1F3864}.badge-teal{background:#E6FAF8;color:#0e7a6e}
+.badge-purple{background:#F5EEF8;color:#6C3483}.badge-orange{background:#FFF3E0;color:#9C4F00}
+.badge-green{background:#ECFDF5;color:#065F46}.badge-red{background:#FEF2F2;color:#991B1B}
+.card-arrow{position:absolute;right:1.2rem;bottom:1.2rem;font-size:1.1rem;opacity:.25;transition:all .2s}
+.quiz-card:hover .card-arrow{opacity:.7;transform:translateX(3px)}
+
+/* progress bar on card */
+.card-prog-wrap{position:absolute;bottom:0;left:0;right:0;height:4px;background:#eef0f5}
+.card-prog-fill{height:100%;transition:width .4s}
+.card-prog-label{position:absolute;right:1.2rem;bottom:.5rem;font-size:.68rem;font-weight:700;opacity:.7}
+
+/* ADD QUIZ CARD */
+.quiz-card-add{background:#f8fafc;border:1.5px dashed #c8d5e8;border-radius:16px;padding:1.4rem 1.3rem;text-decoration:none;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:140px;cursor:pointer;transition:all .2s;text-align:center;gap:8px}
+.quiz-card-add:hover{background:#eef3fb;border-color:#2E86C1;color:#2E86C1}
+.quiz-card-add span{font-size:1.8rem}
+.quiz-card-add p{font-size:.8rem;font-weight:600;line-height:1.5}
+
+/* HOW TO ADD MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:20px;max-width:520px;width:100%;padding:1.8rem;max-height:85vh;overflow-y:auto}
+.modal-title{font-size:1.1rem;font-weight:800;color:var(--navy);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.modal-close{margin-left:auto;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--sub);padding:0 4px}
+.step{display:flex;gap:10px;margin-bottom:.9rem;align-items:flex-start}
+.step-num{min-width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;flex-shrink:0;margin-top:1px}
+.step-body{font-size:.85rem;line-height:1.6;color:#374151}
+.step-body strong{color:var(--navy)}
+.step-code{font-family:monospace;font-size:.78rem;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;margin-top:6px;display:block;color:#1e40af;white-space:pre;overflow-x:auto}
+.modal-divider{height:1px;background:#e2e8f0;margin:1rem 0}
+.modal-note{background:#fff8e8;border:1.5px solid var(--gold);border-radius:10px;padding:.8rem 1rem;font-size:.82rem;color:#6b4f00;line-height:1.6}
+
+/* NOTE BOX */
+.note-box{background:#fff8e8;border:1.5px solid var(--gold);border-radius:12px;padding:1rem 1.2rem;display:flex;gap:10px;align-items:flex-start;margin-bottom:1.5rem}
+.note-box .icon{font-size:1.2rem;flex-shrink:0;margin-top:1px}
+.note-box p{font-size:.83rem;color:#6b4f00;line-height:1.6}
+.note-box strong{color:#4d3800}
+
+/* GOOGLE DRIVE BANNER */
+.gdrive-banner{background:linear-gradient(135deg,#e8f5e9,#f0f7ff);border:1.5px solid #a5d6a7;border-radius:12px;padding:1rem 1.2rem;display:flex;gap:12px;align-items:center;margin-bottom:1.5rem;cursor:pointer;transition:all .15s}
+.gdrive-banner:hover{box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+.gdrive-icon{font-size:1.8rem;flex-shrink:0}
+.gdrive-body{flex:1}
+.gdrive-title{font-size:.9rem;font-weight:700;color:#1a6b3a;margin-bottom:2px}
+.gdrive-sub{font-size:.78rem;color:#2d6a4f;line-height:1.5}
+.gdrive-arrow{font-size:1.1rem;color:#2d6a4f;opacity:.5}
+
+footer{background:var(--navy);color:#6a8aaa;text-align:center;padding:1.2rem;font-size:.78rem}
+footer span{color:var(--gold)}
+@media(max-width:520px){.header h1{font-size:1.4rem}.quiz-grid{grid-template-columns:1fr}.main{padding:1.5rem 1rem 2.5rem}.hist-bar-wrap{display:none}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="header-icon">💊</span>
+  <h1>ศูนย์รวม <span>Quiz เภสัชวิทยา</span></h1>
+  <p>เลือกหัวข้อที่ต้องการทบทวนด้านล่างได้เลย</p>
+  <div class="header-badge">⚕ Pharmacology Practice</div>
+</div>
+
+<div class="main">
+
+  <!-- HISTORY PANEL -->
+  <div class="history-panel">
+    <div class="history-header">
+      <div class="history-title"><span>📖</span> ประวัติการทำ Quiz ล่าสุด</div>
+      <button class="btn-clear-history" onclick="clearHistory()">ล้างประวัติ</button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+  <!-- GOOGLE DRIVE SYNC BANNER -->
+  <div class="gdrive-banner" onclick="document.getElementById('modal-gdrive').classList.add('show')">
+    <div class="gdrive-icon">☁️</div>
+    <div class="gdrive-body">
+      <div class="gdrive-title">ซิงก์ประวัติข้ามอุปกรณ์ผ่าน Google Drive</div>
+      <div class="gdrive-sub">iPad · iPhone · MacBook — ดูวิธีตั้งค่า คลิกที่นี่</div>
+    </div>
+    <div class="gdrive-arrow">›</div>
+  </div>
+
+  <!-- SECTION 1 -->
+  <div class="section-label">🩺 โรคเรื้อรัง / Chronic Disease</div>
+  <div class="quiz-grid" id="grid-chronic">
+
+    <a class="quiz-card card-blue" href="DM_MCQ_Quiz_80Q.html" data-quizid="DM_MCQ" data-name="ยารักษาโรคเบาหวาน" data-total="80" data-icon="🩸">
+      <span class="card-icon">🩸</span>
+      <div class="card-title">ยารักษาโรคเบาหวาน</div>
+      <div class="card-subtitle">Antidiabetic Pharmacology</div>
+      <div class="card-meta">
+        <span class="badge badge-blue">80 ข้อ</span>
+        <span class="badge badge-blue">4 Parts</span>
+        <span class="badge badge-orange">MCQ</span>
+      </div>
+      <span class="card-arrow">→</span>
+      <div class="card-prog-wrap"><div class="card-prog-fill" id="prog-DM_MCQ" style="width:0%;background:linear-gradient(90deg,#1D9E75,#52c8a4)"></div></div>
+      <div class="card-prog-label" id="proglabel-DM_MCQ"></div>
+    </a>
+
+    <div class="quiz-card-add" onclick="document.getElementById('modal-add').classList.add('show')">
+      <span>＋</span>
+      <p>เพิ่ม Quiz ใหม่<br>หมวดโรคเรื้อรัง</p>
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section-label">💊 ยาสามัญประจำบ้าน / IDT2</div>
+  <div class="quiz-grid" id="grid-idt2">
+
+    <a class="quiz-card card-teal" href="IDT2_MCQ_standalone.html" data-quizid="IDT2_MCQ" data-name="IDT2 — MCQ ความรู้ยา" data-total="60" data-icon="📋">
+      <span class="card-icon">📋</span>
+      <div class="card-title">IDT2 — MCQ ความรู้ยา</div>
+      <div class="card-subtitle">Antihistamine, Analgesic, Mucolytic และอื่นๆ</div>
+      <div class="card-meta">
+        <span class="badge badge-teal">MCQ</span>
+        <span class="badge badge-teal">16 หมวดยา</span>
+        <span class="badge badge-orange">60 ข้อ</span>
+      </div>
+      <span class="card-arrow">→</span>
+      <div class="card-prog-wrap"><div class="card-prog-fill" id="prog-IDT2_MCQ" style="width:0%;background:linear-gradient(90deg,#0e9f8e,#0cc9b5)"></div></div>
+      <div class="card-prog-label" id="proglabel-IDT2_MCQ"></div>
+    </a>
+
+    <a class="quiz-card card-purple" href="IDT2_Clinical_standalone.html" data-quizid="IDT2_CL" data-name="IDT2 — Clinical Scenario" data-total="60" data-icon="🏥">
+      <span class="card-icon">🏥</span>
+      <div class="card-title">IDT2 — Clinical Scenario</div>
+      <div class="card-subtitle">โจทย์เคสผู้ป่วย วิเคราะห์การใช้ยา</div>
+      <div class="card-meta">
+        <span class="badge badge-purple">Clinical</span>
+        <span class="badge badge-purple">60 ข้อ</span>
+        <span class="badge badge-orange">Analysis</span>
+      </div>
+      <span class="card-arrow">→</span>
+      <div class="card-prog-wrap"><div class="card-prog-fill" id="prog-IDT2_CL" style="width:0%;background:linear-gradient(90deg,#6C3483,#9B59B6)"></div></div>
+      <div class="card-prog-label" id="proglabel-IDT2_CL"></div>
+    </a>
+
+    <div class="quiz-card-add" onclick="document.getElementById('modal-add').classList.add('show')">
+      <span>＋</span>
+      <p>เพิ่ม Quiz ใหม่<br>หมวด IDT2</p>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<footer>ศูนย์รวม Quiz เภสัชวิทยา &nbsp;|&nbsp; <span>กดปุ่ม ＋ เพื่อเพิ่ม Quiz ใหม่</span></footer>
+
+<!-- ══════════════════════════════════════
+     MODAL: HOW TO ADD NEW QUIZ
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-add" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal">
+    <div class="modal-title">
+      <span>＋</span> วิธีเพิ่ม Quiz ใหม่
+      <button class="modal-close" onclick="document.getElementById('modal-add').classList.remove('show')">✕</button>
+    </div>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body"><strong>วางไฟล์ .html ใหม่</strong> ในโฟลเดอร์ MyQuiz เดียวกัน<br>ชื่อไฟล์ห้ามมีช่องว่าง เช่น <code>HT_MCQ_Quiz.html</code></div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body"><strong>เปิดไฟล์ index.html ด้วย VS Code</strong><br>กด Ctrl+F (หรือ Cmd+F บน Mac) แล้วค้นหา:<br>
+        <span class="step-code">&lt;!-- ADD_QUIZ_HERE --&gt;</span>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body"><strong>Copy block นี้ไปวางแทน comment ด้านบน</strong> แล้วแก้ 5 จุดสีแดง:</div>
+    </div>
+
+    <span class="step-code">&lt;a class="quiz-card card-blue" href="<span style="color:#E24B4A">ชื่อไฟล์.html</span>"
+   data-quizid="<span style="color:#E24B4A">ID_ไม่ซ้ำ</span>" data-name="<span style="color:#E24B4A">ชื่อวิชา</span>"
+   data-total="<span style="color:#E24B4A">จำนวนข้อ</span>" data-icon="<span style="color:#E24B4A">emoji</span>"&gt;
+  &lt;span class="card-icon"&gt;<span style="color:#E24B4A">emoji</span>&lt;/span&gt;
+  &lt;div class="card-title"&gt;<span style="color:#E24B4A">ชื่อวิชา</span>&lt;/div&gt;
+  &lt;div class="card-subtitle"&gt;<span style="color:#E24B4A">คำอธิบาย</span>&lt;/div&gt;
+  &lt;div class="card-meta"&gt;
+    &lt;span class="badge badge-blue"&gt;<span style="color:#E24B4A">จำนวนข้อ</span> ข้อ&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;span class="card-arrow"&gt;→&lt;/span&gt;
+  &lt;div class="card-prog-wrap"&gt;
+    &lt;div class="card-prog-fill" id="prog-<span style="color:#E24B4A">ID_ไม่ซ้ำ</span>" style="width:0%;background:linear-gradient(90deg,#1F3864,#2E86C1)"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="card-prog-label" id="proglabel-<span style="color:#E24B4A">ID_ไม่ซ้ำ</span>"&gt;&lt;/div&gt;
+&lt;/a&gt;</span>
+
+    <div class="modal-divider"></div>
+    <div class="modal-note">
+      💡 <strong>สีการ์ด:</strong> card-blue / card-teal / card-purple / card-orange / card-green<br>
+      💡 <strong>badge สี:</strong> badge-blue / badge-teal / badge-purple / badge-orange / badge-green
+    </div>
+
+    <div class="modal-divider"></div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body"><strong>ในไฟล์ Quiz ใหม่</strong> ให้เพิ่ม code นี้เพื่อบันทึกประวัติอัตโนมัติ วางไว้ในฟังก์ชัน <code>updateStats()</code> ต่อท้ายบรรทัดสุดท้าย:<br>
+        <span class="step-code">saveProgress('<span style="color:#E24B4A">ID_ไม่ซ้ำ</span>', ans, cor, QUESTIONS.length);</span>
+        และ copy ฟังก์ชัน saveProgress จาก Quiz ไฟล์อื่นมาใส่ด้วย
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL: GOOGLE DRIVE SYNC
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-gdrive" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal">
+    <div class="modal-title">
+      ☁️ ซิงก์ผ่าน Google Drive
+      <button class="modal-close" onclick="document.getElementById('modal-gdrive').classList.remove('show')">✕</button>
+    </div>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body"><strong>ติดตั้ง Google Drive for Desktop</strong> บน MacBook<br>
+        <a href="https://drive.google.com/drive/download" target="_blank" style="color:#1F3864;font-weight:700">→ drive.google.com/drive/download</a>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body"><strong>ย้ายโฟลเดอร์ MyQuiz</strong> ไปไว้ใน Google Drive<br>
+        เช่น <code>Google Drive / MyQuiz /</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body"><strong>บน iPad / iPhone</strong> ติดตั้ง app <strong>Google Drive</strong><br>
+        เปิด Files app → เชื่อม Google Drive → หาโฟลเดอร์ MyQuiz → แตะ index.html → เปิดใน Safari
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body"><strong>ประวัติจะ sync อัตโนมัติ</strong> ผ่านไฟล์ <code>quiz_history.json</code><br>
+        ที่จะถูกสร้างในโฟลเดอร์ MyQuiz ทุกครั้งที่ทำ Quiz
+      </div>
+    </div>
+
+    <div class="modal-divider"></div>
+    <div class="modal-note">
+      ⚠️ <strong>หมายเหตุ:</strong> Safari บน iPad/iPhone อาจไม่อนุญาตเขียนไฟล์ local ได้ตรงๆ<br>
+      วิธีที่ได้ผลแน่นอนคือ <strong>เปิดไฟล์ใน Safari แล้วกด "Add to Home Screen"</strong> — ประวัติจะเก็บใน localStorage ของ Safari ซึ่ง iCloud จะ sync ให้อัตโนมัติ ถ้า Login iCloud เดียวกัน
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// HISTORY SYSTEM
+// key: pharma_quiz_history
+// format: [ { quizId, quizName, quizIcon, date, answered, correct, total, pct, duration } ]
+// max 3 entries per quizId (latest)
+// ══════════════════════════════════════════════════
+
+const HISTORY_KEY = 'pharma_quiz_history';
+
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+
+function saveHistory(h) {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(h));
+}
+
+function clearHistory() {
+  if (!confirm('ล้างประวัติทั้งหมด?')) return;
+  localStorage.removeItem(HISTORY_KEY);
+  renderHistory();
+  updateAllCardProgress();
+}
+
+// Called by Quiz files to record progress
+function recordQuizProgress(quizId, quizName, quizIcon, answered, correct, total) {
+  const h = getHistory();
+  const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+  const entry = {
+    quizId, quizName, quizIcon,
+    date: new Date().toISOString(),
+    answered, correct, total, pct
+  };
+  // remove old entries for same quiz beyond 3
+  const filtered = h.filter(x => x.quizId !== quizId);
+  const sameQuiz = h.filter(x => x.quizId === quizId).slice(0, 2); // keep 2 old
+  const newH = [entry, ...sameQuiz, ...filtered];
+  // global cap: keep latest 9 (3 per quiz * 3 quizzes)
+  saveHistory(newH.slice(0, 12));
+  renderHistory();
+  updateAllCardProgress();
+}
+
+// ── RENDER HISTORY ──
+function renderHistory() {
+  const h = getHistory();
+  const container = document.getElementById('history-list');
+
+  if (h.length === 0) {
+    container.innerHTML = '<div class="history-empty"><span>📝</span>ยังไม่มีประวัติการทำ Quiz<br>เริ่มทำข้อสอบเพื่อบันทึกผล</div>';
+    return;
+  }
+
+  // show latest 3
+  const show = h.slice(0, 3);
+  container.innerHTML = show.map((e, i) => {
+    const d = new Date(e.date);
+    const dateStr = d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+    const timeStr = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    const pctColor = e.pct >= 80 ? 'var(--green)' : e.pct >= 60 ? 'var(--amber)' : 'var(--red)';
+    const progressPct = Math.round(e.answered / e.total * 100);
+    const isNew = i === 0;
+
+    return `<div class="hist-row" onclick="openQuizFromHistory('${e.quizId}')">
+      <div class="hist-icon">${e.quizIcon || '📋'}</div>
+      <div class="hist-body">
+        <div class="hist-name">${e.quizName}${isNew ? '<span class="hist-badge-new">ล่าสุด</span>' : ''}</div>
+        <div class="hist-meta">
+          ${dateStr} ${timeStr} &nbsp;·&nbsp;
+          ตอบ ${e.answered}/${e.total} ข้อ &nbsp;·&nbsp;
+          ถูก ${e.correct} ข้อ
+        </div>
+        <div class="hist-bar-wrap">
+          <div class="hist-bar-fill" style="width:${progressPct}%;background:${pctColor}"></div>
+        </div>
+      </div>
+      <div class="hist-progress">
+        <div class="hist-pct" style="color:${pctColor}">${e.pct}%</div>
+        <div class="hist-pct-label">${progressPct}% ทำแล้ว</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// open quiz by id
+function openQuizFromHistory(quizId) {
+  const card = document.querySelector(`[data-quizid="${quizId}"]`);
+  if (card && card.href) window.location.href = card.getAttribute('href');
+}
+
+// ── UPDATE CARD PROGRESS BARS ──
+function updateAllCardProgress() {
+  const h = getHistory();
+  document.querySelectorAll('[data-quizid]').forEach(card => {
+    const qid = card.dataset.quizid;
+    const entries = h.filter(x => x.quizId === qid);
+    if (!entries.length) return;
+    const latest = entries[0];
+    const pct = Math.round(latest.answered / latest.total * 100);
+    const scorePct = latest.pct;
+    const col = scorePct >= 80 ? '#1D9E75' : scorePct >= 60 ? '#F59E0B' : '#E24B4A';
+    const bar = document.getElementById('prog-' + qid);
+    const lbl = document.getElementById('proglabel-' + qid);
+    if (bar) { bar.style.width = pct + '%'; bar.style.background = col; }
+    if (lbl) { lbl.textContent = pct > 0 ? scorePct + '%' : ''; lbl.style.color = col; }
+  });
+}
+
+// ── EXPOSE GLOBALLY so Quiz files can call ──
+window.recordQuizProgress = recordQuizProgress;
+
+// ── INIT ──
+renderHistory();
+updateAllCardProgress();
+</script>
+</body>
+</html>

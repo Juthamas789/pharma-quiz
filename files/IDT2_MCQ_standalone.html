@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบ: IDT2 ยาสามัญประจำบ้าน 60 ข้อ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun','TH Sarabun New',Arial,sans-serif;background:#f4f6f9;color:#1a1a2e;font-size:15px;line-height:1.6}
+.header{background:linear-gradient(135deg,#0f4c75,#1b6ca8);color:#fff;padding:1.5rem 2rem;text-align:center}
+.header h1{font-size:1.4rem;font-weight:700;margin-bottom:4px}
+.header p{font-size:0.9rem;opacity:.85}
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4);padding:5px 14px;border-radius:20px;font-size:13px;cursor:pointer;text-decoration:none;margin-bottom:10px;font-family:inherit}
+.back-btn:hover{background:rgba(255,255,255,0.3)}
+.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:#fff;border-bottom:1px solid #dde3ef}
+.stat{text-align:center;padding:10px 8px;border-right:1px solid #dde3ef}
+.stat:last-child{border-right:none}
+.stat-n{font-size:1.4rem;font-weight:700;color:#0f4c75}
+.stat-n.ans{color:#1b6ca8}.stat-n.cor{color:#1D9E75}.stat-n.wrg{color:#E24B4A}
+.stat-l{font-size:10px;color:#666;margin-top:1px}
+.progress-wrap{background:#fff;padding:8px 1.5rem;border-bottom:1px solid #dde3ef}
+.progress-bar{height:5px;background:#e8edf5;border-radius:5px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#1D9E75,#52c8a4);border-radius:5px;transition:width .4s}
+.controls{background:#fff;padding:10px 1.5rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #dde3ef}
+.btn{padding:6px 14px;border-radius:20px;border:1px solid #1b6ca8;cursor:pointer;font-size:13px;font-family:inherit;background:#fff;color:#1b6ca8;transition:all .15s}
+.btn:hover{background:#1b6ca8;color:#fff}
+.btn.danger{border-color:#c0392b;color:#c0392b}.btn.danger:hover{background:#c0392b;color:#fff}
+.btn.success{border-color:#1D9E75;color:#1D9E75}.btn.success:hover{background:#1D9E75;color:#fff}
+.filter-row{background:#fff;padding:8px 1.5rem;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:2px solid #dde3ef}
+.filter-row span.lbl{font-size:12px;color:#555;margin-right:4px}
+.pill{font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid #aab;cursor:pointer;background:#f8f8ff;color:#555;transition:all .15s}
+.pill:hover{border-color:#1b6ca8;color:#1b6ca8}
+.pill.act{background:#0f4c75;color:#fff;border-color:#0f4c75}
+.cat-header{background:linear-gradient(135deg,#0f4c75,#1b6ca8);color:#fff;padding:14px 1.5rem;margin:0;font-size:1rem;font-weight:700;letter-spacing:.3px}
+.cat-header span{font-size:.85rem;font-weight:400;opacity:.85;margin-left:8px}
+.quiz-wrap{padding:1rem 1.5rem}
+.q-card{background:#fff;border-radius:12px;border:1px solid #dde3ef;padding:1rem 1.2rem;margin-bottom:.9rem;transition:border-color .2s,box-shadow .2s}
+.q-card.correct{border-color:#1D9E75;background:#f0fbf6;box-shadow:0 2px 8px rgba(29,158,117,.1)}
+.q-card.wrong{border-color:#E24B4A;background:#fff5f5;box-shadow:0 2px 8px rgba(226,75,74,.1)}
+.q-head{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+.q-num{min-width:32px;height:32px;border-radius:50%;background:#0f4c75;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.q-card.correct .q-num{background:#1D9E75}
+.q-card.wrong .q-num{background:#E24B4A}
+.q-text{font-size:14.5px;color:#1a1a2e;line-height:1.6;padding-top:4px}
+.q-tags{display:flex;gap:5px;margin-left:42px;margin-bottom:8px;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;background:#EEF2FF;color:#3730A3}
+.tag-topic{background:#f3f4f6;color:#374151}
+.opts{display:flex;flex-direction:column;gap:5px;margin-left:42px}
+.opt-btn{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;border-radius:8px;border:1px solid #dde3ef;cursor:pointer;font-size:13.5px;line-height:1.5;color:#1a1a2e;background:#fafbfd;text-align:left;width:100%;font-family:inherit;transition:all .12s}
+.opt-btn:hover:not(:disabled){background:#eef3fb;border-color:#1b6ca8}
+.opt-btn.selected{border-color:#1b6ca8;background:#dbeafe;color:#1e40af}
+.opt-btn.reveal-correct{border-color:#1D9E75;background:#d1fae5;color:#065F46;font-weight:600}
+.opt-btn.reveal-wrong{border-color:#E24B4A;background:#fee2e2;color:#991B1B}
+.opt-btn:disabled{cursor:default}
+.opt-key{font-weight:700;min-width:18px;flex-shrink:0}
+.explanation{margin:10px 0 0 42px;font-size:13px;line-height:1.7;color:#374151;padding:10px 14px;background:#f8fafc;border-radius:8px;border-left:4px solid #1b6ca8;display:none}
+.explanation.show{display:block}
+.exp-title{font-weight:700;color:#0f4c75;margin-bottom:4px;font-size:13px}
+.result-panel{margin:0 1.5rem 1rem;padding:1rem 1.2rem;background:#fff;border-radius:12px;border:2px solid #1D9E75;display:none;text-align:center}
+.result-panel.show{display:block}
+.result-score{font-size:2rem;font-weight:700;color:#0f4c75}
+.result-msg{font-size:1rem;margin-top:4px;color:#374151}
+.score-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.score-part{background:#f8fafc;border-radius:8px;padding:8px;border:1px solid #e5e7eb}
+.score-part-n{font-size:1.1rem;font-weight:700;color:#0f4c75}
+.score-part-l{font-size:11px;color:#6b7280;margin-top:1px}
+footer{background:#0f4c75;color:#aac4e0;text-align:center;padding:1rem;font-size:12px;margin-top:1rem}
+@media(max-width:600px){.stats-bar{grid-template-columns:repeat(3,1fr)}.score-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="header">
+  <a class="back-btn" href="index.html">← กลับหน้าหลัก</a>
+  <h1>แบบทดสอบ: IDT2 ยาสามัญประจำบ้าน</h1>
+  <p>60 ข้อ — 16 หมวดยา | เลือกคำตอบเพื่อดูเฉลยและคำอธิบายทันที</p>
+</div>
+<div class="stats-bar">
+  <div class="stat"><div class="stat-n" id="s-total">60</div><div class="stat-l">ทั้งหมด</div></div>
+  <div class="stat"><div class="stat-n ans" id="s-ans">0</div><div class="stat-l">ตอบแล้ว</div></div>
+  <div class="stat"><div class="stat-n cor" id="s-cor">0</div><div class="stat-l">ถูก</div></div>
+  <div class="stat"><div class="stat-n wrg" id="s-wrg">0</div><div class="stat-l">ผิด</div></div>
+  <div class="stat"><div class="stat-n" id="s-pct" style="color:#8B5CF6">-</div><div class="stat-l">คะแนน %</div></div>
+</div>
+<div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div></div>
+<div class="controls">
+  <button class="btn success" onclick="revealAll()">เฉลยทั้งหมด</button>
+  <button class="btn" onclick="showWrongOnly()">ดูข้อที่ผิด</button>
+  <button class="btn" onclick="showAll()">แสดงทั้งหมด</button>
+  <button class="btn danger" onclick="resetAll()">รีเซ็ต</button>
+</div>
+<div class="filter-row">
+  <span class="lbl">กรองหมวด:</span>
+  <span class="pill act" onclick="filterCat('all',this)">ทั้งหมด</span>
+  <span class="pill" onclick="filterCat('Antihistamine',this)">Antihistamine</span>
+  <span class="pill" onclick="filterCat('Mucolytic/Expectorant',this)">Mucolytic</span>
+  <span class="pill" onclick="filterCat('Cough Suppressant',this)">Cough</span>
+  <span class="pill" onclick="filterCat('Bronchodilator',this)">Bronchodilator</span>
+  <span class="pill" onclick="filterCat('Acid-Reducing',this)">Acid-Reducing</span>
+  <span class="pill" onclick="filterCat('Antiemetic',this)">Antiemetic</span>
+  <span class="pill" onclick="filterCat('Antispasmodic',this)">Antispasmodic</span>
+  <span class="pill" onclick="filterCat('Anti-Diarrhea',this)">Anti-Diarrhea</span>
+  <span class="pill" onclick="filterCat('Laxative',this)">Laxative</span>
+  <span class="pill" onclick="filterCat('NSAIDs/COX-2',this)">NSAIDs/COX-2</span>
+  <span class="pill" onclick="filterCat('Analgesic',this)">Analgesic</span>
+  <span class="pill" onclick="filterCat('Muscle Relaxant',this)">Muscle Relaxant</span>
+  <span class="pill" onclick="filterCat('Anti-Migraine',this)">Anti-Migraine</span>
+  <span class="pill" onclick="filterCat('Antivertigo',this)">Antivertigo</span>
+  <span class="pill" onclick="filterCat('Anti-Gout',this)">Anti-Gout</span>
+  <span class="pill" onclick="filterCat('Clinical Application',this)">Clinical App.</span>
+</div>
+<div id="result-panel" class="result-panel">
+  <div class="result-score" id="result-score"></div>
+  <div class="result-msg" id="result-msg"></div>
+  <div class="score-grid" id="score-grid"></div>
+</div>
+<div id="quiz-container"></div>
+<footer>IDT2 — ยาสามัญประจำบ้าน | เภสัชวิทยาคลินิก</footer>
+<script>
+const CATS = {
+  "Antihistamine":{label:"หมวด: Antihistamine",sub:"6 ข้อ"},
+  "Mucolytic/Expectorant":{label:"หมวด: Mucolytic / Expectorant",sub:"4 ข้อ"},
+  "Cough Suppressant":{label:"หมวด: Cough Suppressant",sub:"2 ข้อ"},
+  "Bronchodilator":{label:"หมวด: Bronchodilator",sub:"4 ข้อ"},
+  "Acid-Reducing":{label:"หมวด: Acid-Reducing Agents",sub:"6 ข้อ"},
+  "Antiemetic":{label:"หมวด: Antiemetic",sub:"4 ข้อ"},
+  "Antispasmodic":{label:"หมวด: Antispasmodic",sub:"1 ข้อ"},
+  "Anti-Diarrhea":{label:"หมวด: Anti-Diarrhea",sub:"2 ข้อ"},
+  "Laxative":{label:"หมวด: Laxative",sub:"3 ข้อ"},
+  "NSAIDs/COX-2":{label:"หมวด: NSAIDs / COX-2 Inhibitors",sub:"7 ข้อ"},
+  "Analgesic":{label:"หมวด: Analgesic",sub:"4 ข้อ"},
+  "Muscle Relaxant":{label:"หมวด: Muscle Relaxant",sub:"2 ข้อ"},
+  "Anti-Migraine":{label:"หมวด: Anti-Migraine",sub:"2 ข้อ"},
+  "Antivertigo":{label:"หมวด: Antivertigo",sub:"3 ข้อ"},
+  "Anti-Gout":{label:"หมวด: Anti-Gout",sub:"5 ข้อ"},
+  "Clinical Application":{label:"หมวด: Clinical Application",sub:"5 ข้อ"}
+};
+const QUESTIONS=[
+{id:1,cat:"Antihistamine",q:"Chlorpheniramine (CPM) จัดอยู่ใน Pregnancy category ใด?",opts:["Category A","Category B","Category C","Category D"],ans:1,exp:"CPM อยู่ใน Pregnancy category B — การศึกษาในสัตว์ไม่พบความเสี่ยง เป็น 1st-generation antihistamine ผ่าน BBB ได้ดี ทำให้ง่วงซึมมาก ADR เด่น: drowsiness, thickening of bronchial secretion, xerostomia, urinary retention ห้ามใช้ในทารกแรกเกิด/ผู้สูงอายุ"},
+{id:2,cat:"Antihistamine",q:"Cetirizine เป็น Active metabolite ของยาใด และผ่าน BBB ได้อย่างไรเมื่อเทียบกับยาต้นทาง?",opts:["Loratadine — ผ่านได้มากกว่า","Hydroxyzine — ผ่านได้น้อยกว่า","Brompheniramine — เท่ากัน","Fexofenadine — ผ่านได้มากกว่า"],ans:1,exp:"Cetirizine เป็น Active metabolite ของ Hydroxyzine แต่ผ่าน BBB ได้น้อยกว่ามาก จึงง่วงน้อยกว่า ห้ามใช้ถ้าแพ้ Cetirizine หรือ Hydroxyzine ตัวใดตัวหนึ่ง Pregnancy cat. B"},
+{id:3,cat:"Antihistamine",q:"ยาใดในกลุ่ม Antihistamine ห้ามใช้ในผู้ป่วยที่มี QT prolongation?",opts:["Loratadine","Cetirizine","Hydroxyzine","Fexofenadine"],ans:2,exp:"Hydroxyzine ห้ามใช้ใน QT prolongation เพราะยายืด QT interval เพิ่มเติม เสี่ยง Torsades de pointes → อาจเป็นอันตรายถึงชีวิต นอกจากนี้ยังห้ามใช้ในสตรีมีครรภ์ไตรมาสแรก และผู้สูงอายุ"},
+{id:4,cat:"Antihistamine",q:"ขนาดยา Loratadine สำหรับเด็กอายุ 2–5 ปี คือข้อใด?",opts:["2.5 mg od","5 mg od","10 mg od","5 mg bid"],ans:1,exp:"Loratadine: อายุ 2–5 ปี → 5 mg od | อายุ >6 ปี – ผู้ใหญ่ → 10 mg od เป็น 2nd-generation antihistamine (non-sedating) ห้ามใช้ใน Renal/Hepatic impairment Pregnancy cat. B"},
+{id:5,cat:"Antihistamine",q:"Fexofenadine ควรหลีกเลี่ยงรับประทานร่วมกับสิ่งใด?",opts:["นม","น้ำอัดลม, ยาลดกรด, น้ำผลไม้","ชา–กาแฟ","อาหารมัน"],ans:1,exp:"น้ำอัดลม, ยาลดกรด และน้ำผลไม้ (grapefruit/orange/apple juice) ลดการดูดซึม Fexofenadine ได้ถึง 36–47% Pregnancy cat. C ระวังใน Renal impairment"},
+{id:6,cat:"Antihistamine",q:"Hydroxyzine มีข้อบ่งใช้หลักอะไรบ้าง?",opts:["Bronchospasm เท่านั้น","Anxiety, Pruritus, Urticaria","N/V หลังผ่าตัด","Allergic rhinitis เท่านั้น"],ans:1,exp:"Hydroxyzine ใช้ได้ 3 ข้อบ่งใช้: Anxiety (50–100 mg q6hr) | Pruritus (25 mg 3–4×/day) | Urticaria (10–25 mg hs) มีฤทธิ์ Antihistamine + Anticholinergic + Anxiolytic Pregnancy cat. C"},
+{id:7,cat:"Mucolytic/Expectorant",q:"ยาใดเป็นทั้ง Mucolytic และ Antidote ของ Paracetamol overdose?",opts:["Bromhexine","Ambroxol","Carbocisteine","Acetylcysteine (NAC)"],ans:3,exp:"Acetylcysteine (NAC) มี 2 บทบาท: (1) Mucolytic — แยก disulfide bond ใน mucin (2) Antidote Paracetamol — เป็น precursor ของ Glutathione ช่วย conjugate กับ NAPQI ป้องกัน Hepatotoxicity ควรให้ภายใน 8–10 ชั่วโมงหลัง overdose Pregnancy cat. B"},
+{id:8,cat:"Mucolytic/Expectorant",q:"Bromhexine และ Ambroxol มี Cross-sensitivity กัน ข้อห้ามใช้ร่วมกันคือข้อใด?",opts:["ห้ามในเด็ก <6 ปี","ห้ามใน Renal/Hepatic impairment, Gastric ulcer, สตรีมีครรภ์/ให้นม","ห้ามใช้ร่วมกับ NSAIDs","ห้ามในผู้ป่วย Asthma"],ans:1,exp:"Bromhexine และ Ambroxol มี Cross-sensitivity → แพ้ตัวใดห้ามใช้อีกตัว ข้อห้ามร่วมกัน: Renal impairment, Hepatic impairment, Gastric ulcer และ สตรีมีครรภ์/ให้นมบุตร แนะนำรับประทานหลังอาหาร"},
+{id:9,cat:"Mucolytic/Expectorant",q:"ขนาดเริ่มต้นของ Carbocisteine คือเท่าใด?",opts:["1.5 g/day in 3 doses","2.25 g/day in 3 doses","600 mg od","400 mg q4hr"],ans:1,exp:"Carbocisteine เริ่มต้น 2.25 g/day แบ่ง 3 มื้อ เมื่ออาการดีขึ้นลดเป็น 1.5 g/day ใน 2–4 มื้อ Pregnancy cat. B ระวังเด็ก <2 ปี และผู้มีแผลในกระเพาะ หยุดยาหากมีเลือดออกใน GI"},
+{id:10,cat:"Mucolytic/Expectorant",q:"Guaifenesin จัดเป็นยาประเภทใด?",opts:["Mucolytic","Expectorant","Antitussive","Bronchodilator"],ans:1,exp:"Guaifenesin เป็น Expectorant (ขับเสมหะ) ≠ Mucolytic (ละลายเสมหะ) กระตุ้นการหลั่งเมือกในหลอดลมให้เหลว ขนาด IR: 200–400 mg q4hr prn (max 2.4 g/day) Pregnancy cat. C"},
+{id:11,cat:"Cough Suppressant",q:"Dextromethorphan ห้ามใช้ร่วมกับยากลุ่มใด และเสี่ยง Interaction อะไร?",opts:["Antacids — ลดการดูดซึม","MAOIs — เสี่ยง Serotonin syndrome","PPIs — ลด efficacy","Beta-blockers — bradycardia"],ans:1,exp:"Dextromethorphan + MAOIs → Serotonin syndrome (อันตรายถึงชีวิต) ห้ามใช้ร่วม ระวัง CYP2D6 inhibitor (เช่น SSRIs) เพราะเพิ่มระดับยาในเลือด ห้ามในเด็ก <4 ปี ขนาดสูงเสี่ยง Euphoria/ติดยา"},
+{id:12,cat:"Cough Suppressant",q:"ข้อใดกล่าวถูกต้องเกี่ยวกับ Dextromethorphan?",opts:["ใช้ได้ปลอดภัยในเด็กทุกวัย","เป็นยา Expectorant ช่วยขับเสมหะ","ใช้ในขนาดสูงอาจทำให้เกิด Euphoria และติดยาได้","ไม่มีความเสี่ยง Drug interaction"],ans:2,exp:"Dextromethorphan เป็นยากด Cough reflex ที่ Medulla ไม่ใช่ Expectorant ในขนาดสูงทำให้ Euphoria ติดยาได้ ห้ามในเด็ก <4 ปี ห้ามร่วม MAOIs ระวัง SSRIs (CYP2D6 inhibitor)"},
+{id:13,cat:"Bronchodilator",q:"Salbutamol และ Terbutaline จัดอยู่ในกลุ่มยาใด?",opts:["Alpha-1 adrenergic agonist","Selective β2-adrenergic agonist","Muscarinic antagonist","Leukotriene receptor antagonist"],ans:1,exp:"Salbutamol และ Terbutaline เป็น Selective β2-adrenergic agonist กระตุ้น β2-receptor ที่กล้ามเนื้อเรียบหลอดลม → Bronchodilation ADR: tachycardia, tremors, anxiety, insomnia ระวังในผู้ป่วยโรคหัวใจ เบาหวาน ไทรอยด์ ลมชัก"},
+{id:14,cat:"Bronchodilator",q:"Salbutamol MDI มีคำแนะนำการใช้ที่ถูกต้องอย่างไร?",opts:["ไม่ต้องเขย่า พ่นได้ทันทีต่อเนื่อง","เขย่าก่อนใช้ทุกครั้ง รอ ≥1 นาทีก่อนพ่นครั้งถัดไป","เขย่าหลังใช้ พ่นทุก 30 วินาที","ไม่ต้องเขย่า พ่นทุก 2 นาที"],ans:1,exp:"Salbutamol MDI: (1) เขย่า (shake) ก่อนใช้ทุกครั้ง (2) ถ้าพ่นมากกว่า 1 ครั้ง รอ ≥1 นาทีก่อนพ่นครั้งถัดไป ขนาด: 2 inhalations q4–6hr prn Pregnancy cat. A (ปลอดภัยสุดในสตรีมีครรภ์)"},
+{id:15,cat:"Bronchodilator",q:"Terbutaline ห้ามใช้ในเด็กอายุน้อยกว่าเท่าใด?",opts:["6 ปี","12 ปี","4 ปี","18 ปี"],ans:1,exp:"Terbutaline ห้ามในเด็กอายุ <12 ปี แตกต่างจาก Salbutamol ที่ใช้ได้ในเด็ก ขนาดผู้ใหญ่: 5 mg 3×/day Pregnancy cat. C (Salbutamol = cat. A)"},
+{id:16,cat:"Bronchodilator",q:"ขนาดยา Salbutamol Nebulization คือเท่าใด?",opts:["0.5–1 mg","2.5–5 mg q20min × 3 doses","10–20 mg","1–2 mg"],ans:1,exp:"Salbutamol Nebulization: 2.5–5 mg ทุก 20 นาที × 3 ครั้ง เปรียบเทียบ: Oral IR 2–4 mg tid–qid | Oral ER 4–8 mg q12hr | MDI 2 puffs q4–6hr prn"},
+{id:17,cat:"Acid-Reducing",q:"ข้อใดถูกต้องเกี่ยวกับการรับประทาน Omeprazole?",opts:["รับประทานหลังอาหารทันที","รับประทานก่อนอาหาร 30–60 นาที ห้ามบดเม็ดยา","รับประทานพร้อมนมเพื่อลด GI ADR","ไม่มีข้อจำกัดเวลา"],ans:1,exp:"Omeprazole (PPI): (1) รับประทานก่อนอาหาร 30–60 นาที (2) ห้ามบด/เคี้ยว เพราะมี Enteric-coated pellet (3) ห้ามรับประทานร่วมกับนมหรือ antacid (เว้น 2 ชั่วโมง) (4) ลดการดูดซึม Vit B12 หากใช้นาน"},
+{id:18,cat:"Acid-Reducing",q:"ADR ระยะยาวที่สำคัญของ Omeprazole (PPI) คือข้อใด?",opts:["Hypokalemia และ Hyponatremia","Vitamin B12 deficiency, SLE, Fractures","Hyperkalemia และ Hypernatremia","Anemia เท่านั้น"],ans:1,exp:"PPI ใช้ระยะยาวมี ADR สำคัญ: (1) Vitamin B12 deficiency (2) SLE (Drug-induced lupus) (3) Fractures — กระทบการดูดซึม Calcium (4) Hypomagnesemia ห้ามใช้ในผู้แพ้ PPIs"},
+{id:19,cat:"Acid-Reducing",q:"Famotidine จัดอยู่ในกลุ่มยาใด?",opts:["Proton Pump Inhibitor (PPI)","H2 Receptor Antagonist","Antacid","Anticholinergic"],ans:1,exp:"Famotidine เป็น H2 Receptor Antagonist ยับยั้ง Histamine H2 receptor ที่ Parietal cells ลดการหลั่งกรด ADR: constipation, diarrhea, headache ลดการดูดซึม Vit B12 ได้ ห้ามในทารก Pregnancy cat. B"},
+{id:20,cat:"Acid-Reducing",q:"ขนาดยา Famotidine สำหรับ Peptic ulcer คือข้อใด?",opts:["10 mg ac bid × 4 wk","20 mg ac bid × 4 wk","40 mg ac od × 8 wk","20 mg ac od × 8 wk"],ans:2,exp:"Famotidine สำหรับ Peptic ulcer: 40 mg ac once daily × 8 สัปดาห์ GERD: 10 mg ac bid | Mastocytosis: 10–20 mg ac q12hr | Chronic spontaneous urticaria: 20 mg bid"},
+{id:21,cat:"Acid-Reducing",q:"ข้อห้ามใช้สำคัญของ Aluminium+Magnesium hydroxide (Antacid) คือข้อใด?",opts:["ห้ามในโรคหัวใจ","ห้ามในโรคไต และห้ามใช้ต่อเนื่อง >2 สัปดาห์","ห้ามรับประทานพร้อมอาหาร","ห้ามในผู้ป่วยเบาหวาน"],ans:1,exp:"Al+Mg hydroxide: (1) ห้ามใช้ในโรคไต — Mg สะสม → Hypermagnesemia (2) ห้ามใช้ต่อเนื่อง >2 สัปดาห์ — เสี่ยง Hypophosphatemia ADR: abdominal cramp, constipation/diarrhea คำแนะนำ: เขย่าขวดก่อนใช้"},
+{id:22,cat:"Acid-Reducing",q:"Simethicone มีข้อบ่งใช้และคำแนะนำการใช้ที่ถูกต้องอย่างไร?",opts:["รักษา Peptic ulcer, กลืนทั้งเม็ด","รักษา Gas retention (ท้องอืด), เคี้ยวให้ละเอียดก่อนกลืน","รักษา GERD, กลืนทั้งเม็ด","รักษา N/V, ละลายน้ำก่อนดื่ม"],ans:1,exp:"Simethicone (Air-X® 80 mg): ใช้รักษาอาการท้องอืด ท้องเฟ้อ รวมฟองอากาศในระบบทางเดินอาหาร ขนาด: 40–125 mg 4×/day prn คำแนะนำสำคัญ: เคี้ยวให้ละเอียดก่อนกลืน"},
+{id:23,cat:"Antiemetic",q:"เหตุใดจึงไม่ควรใช้ Metoclopramide ในเด็กและผู้สูงอายุ?",opts:["ยาดูดซึมได้ไม่ดีในกลุ่มนี้","เพิ่มความเสี่ยง Tardive dyskinesia และ EPS","ยาออกฤทธิ์สั้นเกินไป","ทำให้ง่วงซึมมากเกินไป"],ans:1,exp:"Metoclopramide ไม่ควรใช้ในเด็กและผู้สูงอายุ เพราะเพิ่มความเสี่ยง Tardive dyskinesia (การเคลื่อนไหวผิดปกติถาวร) และ Extrapyramidal symptoms (EPS) Pregnancy cat. A"},
+{id:24,cat:"Antiemetic",q:"Domperidone ใช้ Off-label เพื่อวัตถุประสงค์ใด?",opts:["เพิ่มน้ำหนักในทารก","เพิ่มการขับน้ำนมในสตรีให้นมบุตร (2 tab qid)","รักษาอาการปวดหัว","ลดน้ำหนัก"],ans:1,exp:"Domperidone มี Off-label: เพิ่มการขับน้ำนม (Galactagogue) โดยยับยั้ง Dopamine D2 receptor → Prolactin ↑ ขนาด off-label: 2 tab (20 mg) qid ข้อห้ามหลัก: GI hemorrhage, obstruction, perforation, prolactinoma Pregnancy cat. C"},
+{id:25,cat:"Antiemetic",q:"ขนาดยา Domperidone มาตรฐานสำหรับ N/V คือข้อใด?",opts:["5 mg ac tid","10 mg ก่อนอาหาร 15–30 นาที tid (Max 30 mg/day)","20 mg pc bid","10 mg pc qid"],ans:1,exp:"Domperidone: 10 mg ก่อนอาหาร 15–30 นาที × 3×/day (tid) Max 30 mg/day ADR: headache, xerostomia, rash, EPS, galactorrhea"},
+{id:26,cat:"Antiemetic",q:"Metoclopramide มี Pregnancy category ใด?",opts:["Category X","Category D","Category C","Category A"],ans:3,exp:"Metoclopramide มี Pregnancy category A — ปลอดภัยที่สุดในสตรีมีครรภ์ เปรียบเทียบ Domperidone = Category C"},
+{id:27,cat:"Antispasmodic",q:"ADR ทั้งหมดของ Hyoscine-N-Butylbromide เกิดจากกลไกใด?",opts:["Beta-adrenergic agonist","Anticholinergic (Antimuscarinic) effects","Dopaminergic","Serotonergic"],ans:1,exp:"Hyoscine-N-Butylbromide (Buscopan®) เป็น Anticholinergic ADR: dry mouth, constipation, tachycardia, urinary retention, blurred vision, pupil dilation ข้อห้าม: Narrow angle glaucoma, urinary retention, paralytic ileus, myasthenia gravis Max dose: 60 mg/day Pregnancy cat. C"},
+{id:28,cat:"Anti-Diarrhea",q:"Loperamide ห้ามใช้ใน Infectious diarrhea ที่เกิดจากสาเหตุใด?",opts:["ท้องเสียจากการกินอาหารเผ็ด","Enteroinvasive pathogens (เช่น Salmonella, Shigella) และไม่ได้รับยาต้านจุลชีพ","IBS-D","ท้องเสียเรื้อรัง"],ans:1,exp:"Loperamide ห้ามใช้ใน Infectious diarrhea จาก Enteroinvasive pathogens (Salmonella, Shigella, E. coli O157) ที่ไม่ได้รับยาต้านจุลชีพ — กดลำไส้ → เชื้อสะสม ห้ามในเด็ก <2 ปี Initial dose: 4 mg ตามด้วย 2 mg หลังถ่ายแต่ละครั้ง Max 16 mg/day"},
+{id:29,cat:"Anti-Diarrhea",q:"ขนาดเริ่มต้นของ Loperamide สำหรับรักษาท้องเสียคือข้อใด?",opts:["2 mg แล้ว 1 mg หลังถ่าย","4 mg แล้ว 2 mg หลังถ่ายแต่ละครั้ง (Max 16 mg/day)","8 mg แล้ว 4 mg หลังถ่าย","2 mg สามครั้ง/วัน"],ans:1,exp:"Loperamide: Initial 4 mg → ตามด้วย 2 mg หลังถ่ายเหลวแต่ละครั้ง Maximum 16 mg/day ADR: abdominal cramping, N/V, constipation Pregnancy cat. C"},
+{id:30,cat:"Laxative",q:"ทำไม Bisacodyl จึงห้ามรับประทานร่วมกับยาลดกรด (Antacid) หรือนม?",opts:["ทำให้คลื่นไส้รุนแรง","ทำลาย Enteric coating → ยาถูกปล่อยในกระเพาะแทนลำไส้ใหญ่","ลดการดูดซึมยา","เพิ่มความเสี่ยง Hypokalemia"],ans:1,exp:"Bisacodyl มี Enteric coating เพื่อให้ยาออกฤทธิ์ที่ลำไส้ใหญ่ Antacid/นมทำลาย coating → ยาถูกปล่อยในกระเพาะ → ระคายเคือง + ไม่ได้ผล ห้ามใช้ต่อเนื่อง >1 สัปดาห์ ขนาด: 5–15 mg od hs"},
+{id:31,cat:"Laxative",q:"Sennoside เป็น Laxative ประเภทใด และมีปัญหาการใช้ระยะยาวอย่างไร?",opts:["Osmotic laxative — ไม่เกิด tolerance","Stimulant laxative — เกิด Drug tolerance ต้องเพิ่มขนาดยาขึ้นเรื่อยๆ","Bulk-forming — ไม่มี ADR","Lubricant — ดูดซึมสูง"],ans:1,exp:"Sennoside เป็น Stimulant laxative ปัญหาหลัก: เกิด Drug tolerance หากใช้ต่อเนื่องนาน ขนาด: 6–12 ปี 1–2 เม็ด hs | >12 ปี 2–4 เม็ด hs ADR: diarrhea, N/V, cramping, hypokalemia"},
+{id:32,cat:"Laxative",q:"Magnesium hydroxide (Milk of Magnesia) มีข้อบ่งใช้อะไรบ้าง?",opts:["Laxative เท่านั้น","Antacid เท่านั้น","ทั้ง Antacid และ Laxative","Anti-flatulent เท่านั้น"],ans:2,exp:"Magnesium hydroxide มี 2 ข้อบ่งใช้: (1) Antacid: 1–2 เม็ด q4hr สูงสุด 4×/day (2) Laxative: 4 เม็ด hs Pregnancy cat. B ห้ามใน Renal impairment และ Gut obstruction"},
+{id:33,cat:"NSAIDs/COX-2",q:"ข้อห้ามใช้ที่เหมือนกันของ NSAIDs ทุกตัวคือข้อใด?",opts:["ห้ามในเด็กทุกวัย","ห้ามในผู้แพ้ NSAIDs, GI bleeding/ulcer, Renal impairment, Bronchial asthma","ห้ามในโรคเบาหวาน","ห้ามในโรคตับทุกชนิด"],ans:1,exp:"NSAIDs ทุกตัวมีข้อห้ามร่วมกัน 4 ข้อ: (1) แพ้ Aspirin/NSAIDs (2) GI bleeding/ulcer (3) Renal impairment (4) Bronchial asthma ทุกตัวเพิ่มความเสี่ยง MI และ Stroke แนะนำรับประทานหลังอาหาร"},
+{id:34,cat:"NSAIDs/COX-2",q:"ทำไมจึงห้ามใช้ Aspirin ในเด็กอายุ <16 ปีที่มีไข้?",opts:["ทำให้ไข้สูงขึ้น","เพิ่มความเสี่ยง Reye's syndrome — บวมสมองและตับรุนแรง","ออกฤทธิ์เร็วเกินไป","ทำให้ง่วงซึมมาก"],ans:1,exp:"Aspirin ในเด็ก <16 ปีที่มีไข้ (Influenza/Chickenpox) → เพิ่มความเสี่ยง Reye's syndrome ซึ่งมีการบวมของสมองและตับรุนแรง อาจถึงแก่ชีวิต ควรใช้ Paracetamol หรือ Ibuprofen (>6 เดือน) แทน"},
+{id:35,cat:"NSAIDs/COX-2",q:"Celecoxib เป็น COX-2 inhibitor และต้องระวังเป็นพิเศษในผู้ที่แพ้ยากลุ่มใด?",opts:["Penicillin","Sulfonamide (Sulfa)","Cephalosporin","Aminoglycoside"],ans:1,exp:"Celecoxib เป็น Selective COX-2 inhibitor → GI side effects น้อยกว่า NSAIDs ทั่วไป ข้อระวังพิเศษ: ระวังในผู้แพ้ Sulfonamide (Sulfa) เพราะโครงสร้างมีส่วน Sulfonamide Pregnancy cat. C/D"},
+{id:36,cat:"NSAIDs/COX-2",q:"ขนาดยา Etoricoxib สำหรับ Acute gouty arthritis คือข้อใดและใช้ได้นานแค่ไหน?",opts:["60 mg od สูงสุด 4 สัปดาห์","120 mg od สูงสุด 8 วัน (NMT 8 days)","90 mg od สูงสุด 2 สัปดาห์","30 mg od ไม่จำกัดเวลา"],ans:1,exp:"Etoricoxib (Arcoxia®) สำหรับ Acute gouty arthritis: 120 mg od ไม่เกิน 8 วัน เปรียบเทียบ: OA 30–60 mg od | Chronic pain 60 mg od | RA/AS 60–90 mg od Pregnancy cat. C/D"},
+{id:37,cat:"NSAIDs/COX-2",q:"ขนาดยา Ibuprofen สำหรับลดไข้/ปวด คือข้อใด?",opts:["400–800 mg q4–6hr (Max 3.2 g/day)","200–400 mg q4–6hr (Max 2.4 g/day)","100–200 mg q8hr","500 mg q4–6hr (Max 3 g/day)"],ans:1,exp:"Ibuprofen: Pain/Fever/Dysmenorrhea → 200–400 mg q4–6hr (Max 2.4 g/day) | Inflammation → 400–800 mg q4–6hr (Max 3.2 g/day) ห้ามใช้ลดไข้ใน Dengue และเด็ก <6 เดือน รับประทานหลังอาหาร"},
+{id:38,cat:"NSAIDs/COX-2",q:"Mefenamic acid ห้ามใช้ต่อเนื่องนานกว่าเท่าใด?",opts:["3 วัน","1 สัปดาห์","2 สัปดาห์","1 เดือน"],ans:1,exp:"Mefenamic acid (Ponstan®) ห้ามใช้ต่อเนื่องนานเกิน 1 สัปดาห์ (Short-term use only) ห้ามในเด็ก <14 ปี รับประทานหลังอาหาร Pregnancy cat. C/D เพิ่มความเสี่ยง MI/Stroke"},
+{id:39,cat:"NSAIDs/COX-2",q:"Naproxen (Synflex®) มี Pregnancy category ใดในไตรมาสที่ 1–2 และไตรมาสที่ 3?",opts:["A/B","B/D","C/D","A/D"],ans:1,exp:"Naproxen มี Pregnancy category B ในไตรมาสที่ 1–2 แต่เปลี่ยนเป็น Category D ในไตรมาสที่ 3 เพราะอาจทำให้ Ductus arteriosus ปิดก่อนกำหนด Pregnancy cat. B/D"},
+{id:40,cat:"Analgesic",q:"Antidote ของ Paracetamol overdose คือยาใด?",opts:["Naloxone","Flumazenil","NAC (N-Acetylcysteine)","Atropine"],ans:2,exp:"NAC เป็น Antidote Paracetamol → precursor ของ Glutathione ช่วย conjugate กับ NAPQI ป้องกัน Hepatotoxicity ควรให้ภายใน 8–10 ชั่วโมงหลัง overdose Paracetamol: 325–650 mg q4–6hr, Max 4 g/day"},
+{id:41,cat:"Analgesic",q:"ตามกฎหมาย Tramadol มีข้อจำกัดการจ่ายยาอย่างไร?",opts:["ห้ามขายผู้อายุ <15 ปี, ขายได้ไม่เกิน 30 เม็ด/ครั้ง","ห้ามขายผู้อายุ <17 ปี, ขายได้ไม่เกิน 20 เม็ด/คน/ครั้ง","ต้องมีใบสั่งแพทย์ ขายไม่เกิน 10 เม็ด","ไม่มีข้อจำกัดพิเศษ"],ans:1,exp:"Tramadol ตามกฎหมาย: (1) ห้ามขายให้ผู้อายุ <17 ปี (2) ขายได้ไม่เกิน 20 เม็ด/คน/ครั้ง Boxed Warning: addiction, abuse, misuse, life-threatening respiratory depression Pregnancy cat. C"},
+{id:42,cat:"Analgesic",q:"Tramadol มี Boxed Warning เกี่ยวกับอะไร?",opts:["Hepatotoxicity","Nephrotoxicity","Addiction, Abuse, Life-threatening Respiratory Depression","Agranulocytosis"],ans:2,exp:"Tramadol มี Boxed Warning (FDA highest warning): (1) Addiction, abuse, misuse (2) Life-threatening respiratory depression (3) Neonatal opioid withdrawal syndrome (4) Interaction กับ CNS depressants/MAOIs"},
+{id:43,cat:"Analgesic",q:"ขนาดสูงสุดของ Paracetamol ต่อวันสำหรับผู้ใหญ่สุขภาพดีคือเท่าใด?",opts:["2 g/day","4 g/day","6 g/day","8 g/day"],ans:1,exp:"Paracetamol Max 4 g/day ในผู้ใหญ่สุขภาพดี ในผู้ป่วยโรคตับหรือดื่มแอลกอฮอล์ควรลดขนาด ห้ามใน Severe hepatic impairment ไม่ควรใช้ต่อเนื่อง >5 วัน ADR: Hepatotoxicity, Rash, N/V Pregnancy cat. B"},
+{id:44,cat:"Muscle Relaxant",q:"Orphenadrine+Paracetamol (Norgesic®) ไม่แนะนำใช้ในผู้สูงอายุที่มีอายุเท่าใดขึ้นไป?",opts:["50 ปีขึ้นไป","55 ปีขึ้นไป","60 ปีขึ้นไป","65 ปีขึ้นไป"],ans:2,exp:"Norgesic® ไม่แนะนำในผู้สูงอายุ ≥60 ปี เพราะ Orphenadrine มีฤทธิ์ Anticholinergic → urinary retention, confusion, constipation, blurred vision รุนแรงในผู้สูงอายุ ห้ามใน Cirrhosis Pregnancy cat. C"},
+{id:45,cat:"Muscle Relaxant",q:"Tolperisone ห้ามใช้ในผู้ป่วยโรคใด?",opts:["Parkinson's disease","Myasthenia gravis และเด็กอายุ <3 เดือน","Epilepsy","Hypertension"],ans:1,exp:"Tolperisone (Biocalm®, Mydocalm®) ห้ามใน: (1) Myasthenia gravis — ยาออกฤทธิ์ที่ Neuromuscular junction ทำอาการรุนแรง (2) เด็กอายุ <3 เดือน Pregnancy cat. A ADR: dry mouth, nausea, vomiting"},
+{id:46,cat:"Anti-Migraine",q:"Ergotamine+Caffeine (Cafergot®) มี Pregnancy category ใด?",opts:["Category A — ปลอดภัย","Category B — ระวัง","Category C — ใช้ได้หากจำเป็น","Category X — ห้ามใช้ในสตรีมีครรภ์และให้นม"],ans:3,exp:"Cafergot® อยู่ใน Pregnancy category X — ห้ามเด็ดขาดในสตรีมีครรภ์และให้นมบุตร (Ergotamine กระตุ้น uterine contraction) ขนาดสูงสุด: 6 เม็ด/วัน, 10 เม็ด/สัปดาห์ ข้อห้าม: Peripheral vascular disease, CHD, severe HT"},
+{id:47,cat:"Anti-Migraine",q:"Flunarizine ห้ามใช้ในผู้ป่วยโรคใดบ้าง?",opts:["Hypertension และ Diabetes","Pregnancy, Depression, Parkinson's disease","Asthma และ Peptic ulcer","Renal impairment เท่านั้น"],ans:1,exp:"Flunarizine ห้ามใช้ใน: (1) Pregnancy (cat. D) (2) Depression (3) Parkinson's disease — ADR รวมถึง EPS ซึ่งทำให้ Parkinson's รุนแรงขึ้น ADR สำคัญ: EPS, increased appetite, drowsiness"},
+{id:48,cat:"Antivertigo",q:"Cinnarizine ห้ามใช้ในผู้ป่วยโรคใด?",opts:["Hypertension และ Diabetes","Pregnancy, Parkinson's disease, Depression","Renal impairment","Asthma"],ans:1,exp:"Cinnarizine (Stugeron®) ห้ามใช้ใน: (1) Pregnancy (cat. D) (2) Parkinson's disease (3) Depression ADR: EPS, GI disturbance, drowsiness ขนาด Motion sickness: 25–50 mg ก่อนเดินทาง 30–60 นาที | Vertigo: 25 mg 3–4×/day"},
+{id:49,cat:"Antivertigo",q:"Betahistine mesylate ห้ามใช้ในผู้ป่วยโรคใดบ้าง?",opts:["Parkinson's disease และ Depression","Peptic ulcer disease, Asthma, Pheochromocytoma","Renal impairment และ Hepatic impairment","QT prolongation"],ans:1,exp:"Betahistine mesylate (Merislon®) ห้ามใช้ใน: (1) Peptic ulcer disease (2) Asthma (3) Pheochromocytoma Pregnancy cat. D ขนาด: 6–12 mg tid ADR: nausea, vomiting, rash, headache"},
+{id:50,cat:"Antivertigo",q:"Dimenhydrinate (Dramamine®) ห้ามใช้ในผู้ที่แพ้ยาใด?",opts:["Aspirin และ Ibuprofen","Dimenhydrinate, Diphenhydramine, Theophylline","Penicillin และ Cephalosporin","Sulfa และ Nitrofurantoin"],ans:1,exp:"Dimenhydrinate (Dramamine®) ห้ามใช้ในผู้ที่แพ้ Dimenhydrinate, Diphenhydramine หรือ Theophylline Pregnancy cat. B ADR: drowsiness, headache, fatigue, dizziness ทำให้ง่วงซึม"},
+{id:51,cat:"Anti-Gout",q:"เมื่อเริ่มใช้ Allopurinol ควรให้ยาใดป้องกัน Acute gout attack ร่วมด้วย?",opts:["Paracetamol","NSAIDs หรือ Colchicine","Antihistamine","Corticosteroid เท่านั้น"],ans:1,exp:"เมื่อเริ่มใช้ Allopurinol อาจทำให้เกิด Acute gout attack จากการที่ Uric acid ถูกขับออก ควรให้ NSAIDs หรือ Colchicine ป้องกันในช่วงเริ่มต้น ขนาดเริ่มต้น Allopurinol: 100 mg od สำคัญมาก: ตรวจยีน HLA-B*5801 ก่อนใช้ (เสี่ยง SCAR ใน Asian)"},
+{id:52,cat:"Anti-Gout",q:"ก่อนใช้ Allopurinol ในผู้ป่วย Asian ควรตรวจอะไรก่อน?",opts:["Renal function test","ยีน HLA-B*5801","Liver function test","CBC"],ans:1,exp:"ก่อนใช้ Allopurinol ในผู้ป่วย Asian ควรตรวจยีน HLA-B*5801 เพราะมีความสัมพันธ์กับ Severe Cutaneous Adverse Reactions (SCAR) ได้แก่ SJS และ TEN ซึ่งอาจรุนแรงถึงชีวิต"},
+{id:53,cat:"Anti-Gout",q:"Colchicine ขนาดสูงสุดต่อวันสำหรับรักษา Acute gout คือเท่าใด?",opts:["2 mg/day","4 mg/day","6 mg/day","10 mg/day"],ans:2,exp:"Colchicine: Acute gout flare → 1 เม็ด 2–4×/day, Max 6 mg/day | Gout prophylaxis → 1 เม็ด 1–2×/day ระวังการใช้ร่วมกับ CYP3A4 inhibitor ห้ามใน Renal/Hepatic impairment ที่ได้รับ CYP3A4"},
+{id:54,cat:"Anti-Gout",q:"Allopurinol มี ADR ที่รุนแรงที่สุดคือข้อใด?",opts:["Drowsiness","Hepatotoxicity เล็กน้อย","SCAR (SJS/TEN), Vasculitis","Hypokalemia"],ans:2,exp:"Allopurinol มี ADR ที่รุนแรง: (1) SCAR — SJS/TEN อาจถึงแก่ชีวิต (2) Vasculitis (3) Acute gout attack เมื่อเริ่มยา (4) Abnormal LFT Pregnancy cat. C"},
+{id:55,cat:"Anti-Gout",q:"Colchicine ควรระวังการใช้ร่วมกับยากลุ่มใด?",opts:["Antacids","CYP3A4 inhibitor","Beta-blockers","Diuretics"],ans:1,exp:"Colchicine ถูก metabolize โดย CYP3A4 การใช้ร่วมกับ CYP3A4 inhibitor (เช่น Clarithromycin, Itraconazole, Ritonavir) จะเพิ่มระดับ Colchicine ในเลือด → Toxicity"},
+{id:56,cat:"Clinical Application",q:"ผู้ป่วยโรค Narrow angle glaucoma มาขอยาแก้ปวดเกร็งท้อง ควรหลีกเลี่ยงยาใด?",opts:["Paracetamol","Hyoscine-N-Butylbromide (Buscopan®)","Domperidone","Metoclopramide"],ans:1,exp:"Hyoscine-N-Butylbromide ห้ามใช้ใน Narrow angle glaucoma เนื่องจากฤทธิ์ Anticholinergic ทำให้รูม่านตาขยาย (Mydriasis) → เพิ่ม Intraocular pressure → Glaucoma รุนแรงฉับพลัน"},
+{id:57,cat:"Clinical Application",q:"สตรีมีครรภ์ต้องการยาลดไข้ ควรเลือกยาใดที่ปลอดภัยที่สุด?",opts:["Ibuprofen (Pregnancy cat. C/D)","Aspirin (Pregnancy cat. C/D)","Paracetamol (Pregnancy cat. B)","Naproxen (Pregnancy cat. B/D)"],ans:2,exp:"Paracetamol (Pregnancy cat. B) ปลอดภัยที่สุดสำหรับสตรีมีครรภ์ NSAIDs ทั้งหมดมีความเสี่ยงในไตรมาสที่ 3 (Ductus arteriosus) Paracetamol Max 4 g/day"},
+{id:58,cat:"Clinical Application",q:"ผู้ป่วยมาพร้อม Loperamide และแจ้งว่าเป็น Salmonella gastroenteritis ที่ยังไม่ได้รับยาต้านจุลชีพ ควรทำอย่างไร?",opts:["จ่าย Loperamide ได้ปกติ","ห้ามจ่าย Loperamide — แนะนำยาต้านจุลชีพและ ORS แทน","เพิ่มขนาด Loperamide","จ่าย Loperamide ร่วมกับ Antacid"],ans:1,exp:"ห้ามใช้ Loperamide ใน Infectious diarrhea จาก Enteroinvasive pathogens (Salmonella, Shigella) การรักษาที่ถูกต้อง: ยาต้านจุลชีพ + ORS (Oral Rehydration Solution)"},
+{id:59,cat:"Clinical Application",q:"ผู้ป่วย Gout เริ่มใช้ Allopurinol แพทย์ควรให้ยาใดร่วมในช่วงเริ่มต้น เพื่อป้องกันอะไร?",opts:["Antacid ป้องกัน GI ulcer","NSAIDs หรือ Colchicine ป้องกัน Acute gout attack","Antihistamine ป้องกัน Allergic reaction","Omeprazole ป้องกัน GI bleeding"],ans:1,exp:"เมื่อเริ่มใช้ Allopurinol ระดับ Uric acid จะเปลี่ยนแปลงอย่างรวดเร็ว อาจกระตุ้น Acute gout attack ได้ ควรให้ NSAIDs หรือ Colchicine ร่วมในช่วงเริ่มต้น 3–6 เดือน"},
+{id:60,cat:"Clinical Application",q:"Paracetamol และ Acetylcysteine มีความสัมพันธ์กันอย่างไร?",opts:["Acetylcysteine เสริมฤทธิ์ลดปวดของ Paracetamol","Acetylcysteine เป็น Antidote ของ Paracetamol overdose โดยเพิ่ม Glutathione","Paracetamol เป็น Antidote ของ Acetylcysteine","ไม่มีความสัมพันธ์กัน"],ans:1,exp:"Acetylcysteine (NAC) เป็น Antidote ของ Paracetamol overdose กลไก: Paracetamol → metabolize → NAPQI (toxic) → ทำลายตับ NAC = precursor ของ Glutathione → conjugate กับ NAPQI → ไม่เป็นพิษ นอกจากนี้ NAC ยังมีฤทธิ์ Mucolytic"}
+];
+
+let answers={};let revealed=new Set();let currentFilter='all';
+
+function renderQuiz(){
+  const container=document.getElementById('quiz-container');
+  container.innerHTML='';
+  const catOrder=Object.keys(CATS);
+  catOrder.forEach(catId=>{
+    const questions=QUESTIONS.filter(q=>{
+      if(currentFilter!=='all'&&q.cat!==currentFilter)return false;
+      return q.cat===catId;
+    });
+    if(questions.length===0)return;
+    const catInfo=CATS[catId];
+    const header=document.createElement('div');
+    header.className='cat-header';
+    header.innerHTML=`${catInfo.label}<span>${catInfo.sub}</span>`;
+    container.appendChild(header);
+    const wrap=document.createElement('div');
+    wrap.className='quiz-wrap';
+    questions.forEach(q=>{
+      const card=document.createElement('div');
+      card.className='q-card';
+      card.id='card-'+q.id;
+      const ua=answers[q.id];
+      const isRev=revealed.has(q.id);
+      if(isRev&&ua!==undefined){card.classList.add(ua===q.ans?'correct':'wrong');}
+      card.innerHTML=`
+        <div class="q-head"><div class="q-num" id="qnum-${q.id}">${q.id}</div><div class="q-text">${q.q}</div></div>
+        <div class="q-tags"><span class="tag">${q.cat}</span></div>
+        <div class="opts" id="opts-${q.id}"></div>
+        <div class="explanation" id="exp-${q.id}"><div class="exp-title">💡 คำอธิบาย</div>${q.exp}</div>`;
+      wrap.appendChild(card);
+      const optsDiv=card.querySelector('#opts-'+q.id);
+      ['A','B','C','D'].forEach((k,j)=>{
+        const btn=document.createElement('button');
+        btn.className='opt-btn';
+        if(isRev){
+          if(j===q.ans)btn.classList.add('reveal-correct');
+          else if(ua===j)btn.classList.add('reveal-wrong');
+          btn.disabled=true;
+        }else if(ua===j){btn.classList.add('selected');}
+        btn.innerHTML=`<span class="opt-key">${k}.</span><span>${q.opts[j]}</span>`;
+        if(!isRev){btn.addEventListener('click',()=>pickAnswer(q.id,j));}
+        optsDiv.appendChild(btn);
+      });
+      if(isRev){card.querySelector('#exp-'+q.id).classList.add('show');}
+    });
+    container.appendChild(wrap);
+  });
+  updateStats();
+}
+
+function pickAnswer(qid,opt){
+  answers[qid]=opt;revealed.add(qid);
+  const q=QUESTIONS.find(x=>x.id===qid);
+  const card=document.getElementById('card-'+qid);
+  card.classList.remove('correct','wrong');
+  card.classList.add(opt===q.ans?'correct':'wrong');
+  const optsDiv=card.querySelector('#opts-'+qid);
+  Array.from(optsDiv.children).forEach((btn,j)=>{
+    btn.classList.remove('selected','reveal-correct','reveal-wrong');
+    if(j===q.ans)btn.classList.add('reveal-correct');
+    else if(j===opt)btn.classList.add('reveal-wrong');
+    btn.disabled=true;
+  });
+  document.getElementById('qnum-'+qid).style.background=opt===q.ans?'#1D9E75':'#E24B4A';
+  card.querySelector('#exp-'+qid).classList.add('show');
+  updateStats();
+}
+
+function revealAll(){
+  QUESTIONS.forEach(q=>{if(answers[q.id]===undefined)answers[q.id]=-1;revealed.add(q.id);});
+  renderQuiz();showResult();
+}
+
+function showResult(){
+  const total=QUESTIONS.length;
+  const correct=QUESTIONS.filter(q=>revealed.has(q.id)&&answers[q.id]===q.ans).length;
+  const pct=Math.round(correct/total*100);
+  document.getElementById('result-score').textContent=correct+' / '+total;
+  const msg=pct>=80?'🎉 ยอดเยี่ยม! ความเข้าใจดีมาก':pct>=60?'👍 ผ่านเกณฑ์ ทบทวนส่วนที่ผิด':'📚 ควรทบทวนเนื้อหาอีกครั้ง';
+  document.getElementById('result-msg').innerHTML=msg+' ('+pct+'%)';
+  const catOrder=Object.keys(CATS);
+  const grid=document.getElementById('score-grid');
+  grid.innerHTML=catOrder.slice(0,8).map(c=>{
+    const qs=QUESTIONS.filter(q=>q.cat===c);
+    const cor=qs.filter(q=>revealed.has(q.id)&&answers[q.id]===q.ans).length;
+    const tot=qs.length;if(!tot)return'';
+    const pp=Math.round(cor/tot*100);
+    const col=pp>=80?'#1D9E75':pp>=60?'#F59E0B':'#E24B4A';
+    return`<div class="score-part"><div class="score-part-n" style="color:${col}">${cor}/${tot}</div><div class="score-part-l">${c}</div></div>`;
+  }).join('');
+  document.getElementById('result-panel').classList.add('show');
+  document.getElementById('result-panel').scrollIntoView({behavior:'smooth'});
+}
+
+function showWrongOnly(){
+  const wrongIds=QUESTIONS.filter(q=>revealed.has(q.id)&&answers[q.id]!==q.ans).map(q=>q.id);
+  if(!wrongIds.length){alert('ไม่มีข้อที่ตอบผิด! 🎉');return;}
+  document.querySelectorAll('.q-card').forEach(card=>{
+    const id=parseInt(card.id.replace('card-',''));
+    card.style.display=wrongIds.includes(id)?'':'none';
+  });
+}
+
+function showAll(){document.querySelectorAll('.q-card,.cat-header,.quiz-wrap').forEach(el=>el.style.display='');}
+
+function resetAll(){
+  if(!confirm('รีเซ็ตทั้งหมด? คำตอบทั้งหมดจะหายไป'))return;
+  answers={};revealed=new Set();currentFilter='all';
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('act'));
+  document.querySelector('.pill').classList.add('act');
+  document.getElementById('result-panel').classList.remove('show');
+  renderQuiz();
+}
+
+function filterCat(cat,el){
+  currentFilter=cat;
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('act'));
+  el.classList.add('act');showAll();renderQuiz();
+}
+
+function updateStats(){
+  const total=QUESTIONS.length;
+  const ans=QUESTIONS.filter(q=>revealed.has(q.id)).length;
+  const cor=QUESTIONS.filter(q=>revealed.has(q.id)&&answers[q.id]===q.ans).length;
+  const wrg=ans-cor;
+  const pct=ans>0?Math.round(cor/ans*100):'-';
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-ans').textContent=ans;
+  document.getElementById('s-cor').textContent=cor;
+  document.getElementById('s-wrg').textContent=wrg;
+  document.getElementById('s-pct').textContent=pct==='-'?'-':pct+'%';
+  document.getElementById('prog').style.width=Math.round(ans/total*100)+'%';
+  saveProgress('IDT2_MCQ','IDT2 — MCQ ความรู้ยา','📋',ans,typeof pct==='number'?cor:0,total);
+}
+
+function saveProgress(quizId,quizName,quizIcon,answered,correct,total){
+  try{
+    const HISTORY_KEY='pharma_quiz_history';
+    const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');
+    if(answered===0)return;
+    const pct=total>0?Math.round(correct/total*100):0;
+    const entry={quizId,quizName,quizIcon,date:new Date().toISOString(),answered,correct,total,pct};
+    const filtered=h.filter(x=>x.quizId!==quizId);
+    const sameQuiz=h.filter(x=>x.quizId===quizId).slice(0,2);
+    const newH=[entry,...sameQuiz,...filtered];
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(newH.slice(0,12)));
+  }catch(e){}
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
